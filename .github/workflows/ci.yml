@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: kuttiwana
+          POSTGRES_PASSWORD: kuttiwana
+          POSTGRES_DB: kuttiwana_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U kuttiwana"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install uv
+      - run: uv sync --frozen
+      - name: Estilo (ruff)
+        run: uv run ruff check .
+      - name: Fronteras de arquitectura (import-linter, ADR-0003 y ADR-0021)
+        run: uv run lint-imports
+      - name: Pruebas (dominio + integración con PostgreSQL)
+        run: uv run pytest -q
+        env:
+          KUTTIWANA_TEST_DATABASE_URL: postgresql+asyncpg://kuttiwana:kuttiwana@localhost:5432/kuttiwana_test

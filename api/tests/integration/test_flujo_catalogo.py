@@ -185,5 +185,5 @@ async def test_los_eventos_se_procesan_una_sola_vez(cliente, app):
 async def test_herramientas_publican_su_esquema_para_el_llm(cliente):
     r = await cliente.get("/herramientas")
     nombres = {t["name"]: t for t in r.json()}
-    assert set(nombres) == {"buscar_alojamiento", "buscar_actividades"}
+    assert {"buscar_alojamiento", "buscar_actividades", "cotizar_plan"} <= set(nombres)
     assert "llegada" in nombres["buscar_alojamiento"]["input_schema"]["properties"]

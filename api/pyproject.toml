@@ -69,11 +69,21 @@ layers = [
 ]
 
 [[tool.importlinter.contracts]]
+name = "Clean Architecture en Planificación: domain <- application <- adapters"
+type = "layers"
+layers = [
+    "kuttiwana.planning.adapters",
+    "kuttiwana.planning.application",
+    "kuttiwana.planning.domain",
+]
+
+[[tool.importlinter.contracts]]
 name = "El dominio no conoce infraestructura"
 type = "forbidden"
 source_modules = [
     "kuttiwana.providers.domain",
     "kuttiwana.catalog.domain",
+    "kuttiwana.planning.domain",
 ]
 forbidden_modules = [
     "fastapi",
@@ -95,6 +105,12 @@ name = "Catálogo no depende de Planificación (es upstream)"
 type = "forbidden"
 source_modules = ["kuttiwana.catalog"]
 forbidden_modules = ["kuttiwana.planning"]
+
+[[tool.importlinter.contracts]]
+name = "El dominio de Planificación (núcleo) no depende de otros módulos"
+type = "forbidden"
+source_modules = ["kuttiwana.planning.domain"]
+forbidden_modules = ["kuttiwana.catalog", "kuttiwana.providers"]
 
 [[tool.importlinter.contracts]]
 name = "Planificación solo usa la API pública de Catálogo"

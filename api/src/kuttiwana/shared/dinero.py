@@ -29,6 +29,11 @@ class Dinero:
     def por(self, cantidad: int) -> Dinero:
         return Dinero(self.centavos * cantidad, self.moneda)
 
+    def porcentaje_a_peso(self, puntos_basicos: int) -> Dinero:
+        """Porcentaje en puntos básicos (800 = 8 %), redondeado al peso más cercano, sin flotantes."""
+        centavos = (self.centavos * puntos_basicos + 5_000) // 10_000
+        return Dinero(((centavos + 50) // 100) * 100, self.moneda)
+
     def es_positivo(self) -> bool:
         return self.centavos > 0
 

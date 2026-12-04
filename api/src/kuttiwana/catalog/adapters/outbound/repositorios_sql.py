@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import date
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -48,6 +49,18 @@ class SqlServicioRepositorio:
 class SqlCalendarioRepositorio:
     def __init__(self, session: AsyncSession) -> None:
         self._s = session
+
+    async def obtener(self, servicio_id: str, desde: date, hasta: date) -> list[EntradaDisponibilidad]:
+        filas = (
+            await self._s.execute(
+                text(
+                    "SELECT fecha, hora, disponible, cupos FROM catalog.calendario "
+                    "WHERE servicio_id = :id AND fecha BETWEEN :desde AND :hasta ORDER BY fecha, hora"
+                ),
+                {"id": servicio_id, "desde": desde, "hasta": hasta},
+            )
+        ).all()
+        return [EntradaDisponibilidad(f.fecha, f.hora, f.disponible, f.cupos) for f in filas]
 
     async def guardar(
         self, servicio_id: str, entradas: list[EntradaDisponibilidad], evento: EventoDeDominio

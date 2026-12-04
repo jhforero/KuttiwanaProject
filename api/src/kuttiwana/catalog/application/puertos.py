@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Protocol
 
 from kuttiwana.catalog.domain.servicio import EntradaDisponibilidad, Servicio
@@ -17,6 +18,9 @@ class ServicioRepositorio(Protocol):
 
 
 class CalendarioRepositorio(Protocol):
+    async def obtener(self, servicio_id: str, desde: date, hasta: date) -> list[EntradaDisponibilidad]:
+        """Entradas del calendario (modelo de escritura) entre dos fechas, ambas incluidas."""
+
     async def guardar(
         self, servicio_id: str, entradas: list[EntradaDisponibilidad], evento: EventoDeDominio
     ) -> None:

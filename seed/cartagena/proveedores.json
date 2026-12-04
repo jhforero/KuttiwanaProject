@@ -1,0 +1,345 @@
+{
+  "meta": {
+    "destino": {
+      "id": "dest-cartagena",
+      "nombre": "Cartagena de Indias",
+      "departamento": "Bolívar"
+    },
+    "semilla": 42,
+    "desde": "2027-01-05",
+    "dias": 120,
+    "aviso": "Datos ficticios para el MVP de Kuttiwana. Lugares reales; negocios, personas, RNT y precios inventados."
+  },
+  "proveedores": [
+    {
+      "id": "prov-anf-01",
+      "rol": "anfitrion",
+      "nombre": "Marta Lucía Herrera",
+      "tipo_persona": "persona",
+      "rnt": "DEMO-93810",
+      "estado": "VERIFICADO",
+      "documentos": [
+        "rnt",
+        "identificacion",
+        "autorizacion_propiedad_horizontal"
+      ],
+      "cuenta_dispersion": {
+        "banco": "Banco Demo",
+        "numero": "DEMO-2867825"
+      }
+    },
+    {
+      "id": "prov-anf-02",
+      "rol": "anfitrion",
+      "nombre": "Casa Bahía S.A.S.",
+      "tipo_persona": "empresa",
+      "rnt": "DEMO-13278",
+      "estado": "VERIFICADO",
+      "documentos": [
+        "rnt",
+        "identificacion",
+        "autorizacion_propiedad_horizontal"
+      ],
+      "cuenta_dispersion": {
+        "banco": "Banco Demo",
+        "numero": "DEMO-5614226"
+      }
+    },
+    {
+      "id": "prov-anf-03",
+      "rol": "anfitrion",
+      "nombre": "Jorge Eliécer Pájaro",
+      "tipo_persona": "persona",
+      "rnt": "DEMO-42098",
+      "estado": "VERIFICADO",
+      "documentos": [
+        "rnt",
+        "identificacion",
+        "autorizacion_propiedad_horizontal"
+      ],
+      "cuenta_dispersion": {
+        "banco": "Banco Demo",
+        "numero": "DEMO-4744854"
+      }
+    },
+    {
+      "id": "prov-anf-04",
+      "rol": "anfitrion",
+      "nombre": "Hospedajes Getsemaní S.A.S.",
+      "tipo_persona": "empresa",
+      "rnt": "DEMO-28289",
+      "estado": "VERIFICADO",
+      "documentos": [
+        "rnt",
+        "identificacion",
+        "autorizacion_propiedad_horizontal"
+      ],
+      "cuenta_dispersion": {
+        "banco": "Banco Demo",
+        "numero": "DEMO-2719583"
+      }
+    },
+    {
+      "id": "prov-anf-05",
+      "rol": "anfitrion",
+      "nombre": "Rosa Elvira Caraballo",
+      "tipo_persona": "persona",
+      "rnt": "DEMO-98696",
+      "estado": "VERIFICADO",
+      "documentos": [
+        "rnt",
+        "identificacion",
+        "autorizacion_propiedad_horizontal"
+      ],
+      "cuenta_dispersion": {
+        "banco": "Banco Demo",
+        "numero": "DEMO-2458591"
+      }
+    },
+    {
+      "id": "prov-anf-06",
+      "rol": "anfitrion",
+      "nombre": "Inversiones Mar de Barú S.A.S.",
+      "tipo_persona": "empresa",
+      "rnt": "DEMO-87397",
+      "estado": "VERIFICADO",
+      "documentos": [
+        "rnt",
+        "identificacion",
+        "autorizacion_propiedad_horizontal"
+      ],
+      "cuenta_dispersion": {
+        "banco": "Banco Demo",
+        "numero": "DEMO-8078673"
+      }
+    },
+    {
+      "id": "prov-anf-07",
+      "rol": "anfitrion",
+      "nombre": "Alberto Julio Marrugo",
+      "tipo_persona": "persona",
+      "rnt": "DEMO-14165",
+      "estado": "VERIFICADO",
+      "documentos": [
+        "rnt",
+        "identificacion",
+        "autorizacion_propiedad_horizontal"
+      ],
+      "cuenta_dispersion": {
+        "banco": "Banco Demo",
+        "numero": "DEMO-1499914"
+      }
+    },
+    {
+      "id": "prov-anf-08",
+      "rol": "anfitrion",
+      "nombre": "Isleños del Rosario S.A.S.",
+      "tipo_persona": "empresa",
+      "rnt": "DEMO-22280",
+      "estado": "VERIFICADO",
+      "documentos": [
+        "rnt",
+        "identificacion",
+        "autorizacion_propiedad_horizontal"
+      ],
+      "cuenta_dispersion": {
+        "banco": "Banco Demo",
+        "numero": "DEMO-4668136"
+      }
+    },
+    {
+      "id": "prov-anf-09",
+      "rol": "anfitrion",
+      "nombre": "Carmen Alicia Berrío",
+      "tipo_persona": "persona",
+      "rnt": "DEMO-40495",
+      "estado": "VERIFICADO",
+      "documentos": [
+        "rnt",
+        "identificacion",
+        "autorizacion_propiedad_horizontal"
+      ],
+      "cuenta_dispersion": {
+        "banco": "Banco Demo",
+        "numero": "DEMO-9478454"
+      }
+    },
+    {
+      "id": "prov-anf-10",
+      "rol": "anfitrion",
+      "nombre": "Refugio Tierra Bomba S.A.S.",
+      "tipo_persona": "empresa",
+      "rnt": "DEMO-88907",
+      "estado": "VERIFICADO",
+      "documentos": [
+        "rnt",
+        "identificacion",
+        "autorizacion_propiedad_horizontal"
+      ],
+      "cuenta_dispersion": {
+        "banco": "Banco Demo",
+        "numero": "DEMO-1445199"
+      }
+    },
+    {
+      "id": "prov-ope-01",
+      "rol": "operador_actividades",
+      "nombre": "Náutica Bocachica S.A.S.",
+      "tipo_persona": "empresa",
+      "rnt": "DEMO-83563",
+      "estado": "VERIFICADO",
+      "documentos": [
+        "rnt",
+        "identificacion",
+        "permiso_embarcacion",
+        "poliza_seguro"
+      ],
+      "cuenta_dispersion": {
+        "banco": "Banco Demo",
+        "numero": "DEMO-4335942"
+      }
+    },
+    {
+      "id": "prov-ope-02",
+      "rol": "operador_actividades",
+      "nombre": "Buzos del Caribe S.A.S.",
+      "tipo_persona": "empresa",
+      "rnt": "DEMO-95181",
+      "estado": "VERIFICADO",
+      "documentos": [
+        "rnt",
+        "identificacion",
+        "permiso_embarcacion",
+        "poliza_seguro"
+      ],
+      "cuenta_dispersion": {
+        "banco": "Banco Demo",
+        "numero": "DEMO-8038374"
+      }
+    },
+    {
+      "id": "prov-ope-03",
+      "rol": "operador_actividades",
+      "nombre": "Ruta Amurallada Tours",
+      "tipo_persona": "empresa",
+      "rnt": "DEMO-38893",
+      "estado": "VERIFICADO",
+      "documentos": [
+        "rnt",
+        "identificacion"
+      ],
+      "cuenta_dispersion": {
+        "banco": "Banco Demo",
+        "numero": "DEMO-8536477"
+      }
+    },
+    {
+      "id": "prov-ope-04",
+      "rol": "operador_actividades",
+      "nombre": "Sabores de Getsemaní",
+      "tipo_persona": "empresa",
+      "rnt": "DEMO-87236",
+      "estado": "VERIFICADO",
+      "documentos": [
+        "rnt",
+        "identificacion"
+      ],
+      "cuenta_dispersion": {
+        "banco": "Banco Demo",
+        "numero": "DEMO-5667265"
+      }
+    },
+    {
+      "id": "prov-ope-05",
+      "rol": "operador_actividades",
+      "nombre": "Kayak Manglar La Boquilla",
+      "tipo_persona": "asociacion",
+      "rnt": "DEMO-10851",
+      "estado": "VERIFICADO",
+      "documentos": [
+        "rnt",
+        "identificacion"
+      ],
+      "cuenta_dispersion": {
+        "banco": "Banco Demo",
+        "numero": "DEMO-3678638"
+      }
+    },
+    {
+      "id": "prov-ope-06",
+      "rol": "operador_actividades",
+      "nombre": "Expediciones Barú S.A.S.",
+      "tipo_persona": "empresa",
+      "rnt": "DEMO-65392",
+      "estado": "VERIFICADO",
+      "documentos": [
+        "rnt",
+        "identificacion",
+        "permiso_embarcacion",
+        "poliza_seguro"
+      ],
+      "cuenta_dispersion": {
+        "banco": "Banco Demo",
+        "numero": "DEMO-6708456"
+      }
+    },
+    {
+      "id": "prov-ope-07",
+      "rol": "operador_actividades",
+      "nombre": "Chivas del Corralito S.A.S.",
+      "tipo_persona": "empresa",
+      "rnt": "DEMO-46421",
+      "estado": "VERIFICADO",
+      "documentos": [
+        "rnt",
+        "identificacion"
+      ],
+      "cuenta_dispersion": {
+        "banco": "Banco Demo",
+        "numero": "DEMO-3608513"
+      }
+    },
+    {
+      "id": "prov-ope-08",
+      "rol": "operador_actividades",
+      "nombre": "Totumo Aventura",
+      "tipo_persona": "empresa",
+      "rnt": "DEMO-38221",
+      "estado": "VERIFICADO",
+      "documentos": [
+        "rnt",
+        "identificacion"
+      ],
+      "cuenta_dispersion": {
+        "banco": "Banco Demo",
+        "numero": "DEMO-6647119"
+      }
+    },
+    {
+      "id": "prov-anf-99",
+      "rol": "anfitrion",
+      "nombre": "Hospedaje Pendiente (prueba)",
+      "tipo_persona": "persona",
+      "rnt": "DEMO-23396",
+      "estado": "EN_REVISION",
+      "documentos": [
+        "rnt"
+      ],
+      "cuenta_dispersion": null
+    },
+    {
+      "id": "prov-ope-99",
+      "rol": "operador_actividades",
+      "nombre": "Lanchas Vencidas (prueba)",
+      "tipo_persona": "empresa",
+      "rnt": "DEMO-22156",
+      "estado": "SUSPENDIDO",
+      "motivo_suspension": "RNT vencido",
+      "documentos": [
+        "rnt",
+        "permiso_embarcacion"
+      ],
+      "cuenta_dispersion": null
+    }
+  ]
+}

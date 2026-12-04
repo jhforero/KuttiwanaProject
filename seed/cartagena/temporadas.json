@@ -1,0 +1,59 @@
+{
+  "meta": {
+    "destino": {
+      "id": "dest-cartagena",
+      "nombre": "Cartagena de Indias",
+      "departamento": "Bolívar"
+    },
+    "semilla": 42,
+    "desde": "2027-01-05",
+    "dias": 120,
+    "aviso": "Datos ficticios para el MVP de Kuttiwana. Lugares reales; negocios, personas, RNT y precios inventados."
+  },
+  "temporadas": [
+    {
+      "id": "alta",
+      "nombre": "Temporada alta",
+      "multiplicador_alojamiento": 1.45,
+      "rangos_mm_dd": [
+        {
+          "desde": "12-15",
+          "hasta": "01-15"
+        },
+        {
+          "desde": "03-28",
+          "hasta": "04-05"
+        },
+        {
+          "desde": "06-15",
+          "hasta": "07-15"
+        }
+      ]
+    },
+    {
+      "id": "media",
+      "nombre": "Temporada media",
+      "multiplicador_alojamiento": 1.15,
+      "rangos_mm_dd": [
+        {
+          "desde": "01-16",
+          "hasta": "02-28"
+        },
+        {
+          "desde": "07-16",
+          "hasta": "08-31"
+        },
+        {
+          "desde": "10-01",
+          "hasta": "10-15"
+        }
+      ]
+    },
+    {
+      "id": "baja",
+      "nombre": "Temporada baja",
+      "multiplicador_alojamiento": 1.0,
+      "rangos_mm_dd": []
+    }
+  ]
+}

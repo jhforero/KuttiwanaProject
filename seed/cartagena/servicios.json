@@ -1,0 +1,1318 @@
+{
+  "meta": {
+    "destino": {
+      "id": "dest-cartagena",
+      "nombre": "Cartagena de Indias",
+      "departamento": "Bolívar"
+    },
+    "semilla": 42,
+    "desde": "2027-01-05",
+    "dias": 120,
+    "aviso": "Datos ficticios para el MVP de Kuttiwana. Lugares reales; negocios, personas, RNT y precios inventados."
+  },
+  "servicios": [
+    {
+      "id": "srv-alo-01",
+      "proveedor_id": "prov-anf-01",
+      "destino_id": "dest-cartagena",
+      "categoria": "alojamiento",
+      "esencial": true,
+      "subtipo": "casa",
+      "nombre": "Casa Colonial del Cabrero",
+      "descripcion": "Casa colonial restaurada a dos cuadras de la muralla, con patio interior, piscina pequeña y cuatro habitaciones con aire acondicionado. Ideal para familias o grupos que quieren caminar a todo.",
+      "zona": "Centro Histórico",
+      "capacidad_personas": 8,
+      "habitaciones": 4,
+      "estancia_minima_noches": 3,
+      "unidad_precio": "por_noche",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 210200000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 166700000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 145000000
+        }
+      ],
+      "politica_cancelacion": "flexible",
+      "etiquetas": [
+        "piscina",
+        "patio colonial",
+        "familias",
+        "cerca de restaurantes"
+      ],
+      "fotos": [
+        "placeholder://alojamiento/01/1",
+        "placeholder://alojamiento/01/2",
+        "placeholder://alojamiento/01/3"
+      ],
+      "sugerencias": [
+        "srv-act-05",
+        "srv-act-09"
+      ]
+    },
+    {
+      "id": "srv-alo-02",
+      "proveedor_id": "prov-anf-02",
+      "destino_id": "dest-cartagena",
+      "categoria": "alojamiento",
+      "esencial": true,
+      "subtipo": "apartamento",
+      "nombre": "Apartamento Bocagrande Frente al Mar",
+      "descripcion": "Apartamento en piso 18 con balcón y vista al mar, a pasos de la playa de Bocagrande. Piscina y gimnasio en el edificio. Cómodo para parejas o familias pequeñas.",
+      "zona": "Bocagrande",
+      "capacidad_personas": 4,
+      "habitaciones": 2,
+      "estancia_minima_noches": 2,
+      "unidad_precio": "por_noche",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 75400000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 59800000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 52000000
+        }
+      ],
+      "politica_cancelacion": "moderada",
+      "etiquetas": [
+        "vista al mar",
+        "playa",
+        "parejas",
+        "piscina del edificio"
+      ],
+      "fotos": [
+        "placeholder://alojamiento/02/1",
+        "placeholder://alojamiento/02/2",
+        "placeholder://alojamiento/02/3"
+      ],
+      "sugerencias": []
+    },
+    {
+      "id": "srv-alo-03",
+      "proveedor_id": "prov-anf-02",
+      "destino_id": "dest-cartagena",
+      "categoria": "alojamiento",
+      "esencial": true,
+      "subtipo": "apartamento",
+      "nombre": "Estudio Castillogrande",
+      "descripcion": "Estudio tranquilo con vista a la bahía, en una zona residencial y silenciosa. Perfecto para parejas que quieren descansar cerca de la ciudad.",
+      "zona": "Castillogrande",
+      "capacidad_personas": 2,
+      "habitaciones": 1,
+      "estancia_minima_noches": 2,
+      "unidad_precio": "por_noche",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 47800000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 37900000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 33000000
+        }
+      ],
+      "politica_cancelacion": "flexible",
+      "etiquetas": [
+        "tranquilo",
+        "parejas",
+        "vista a la bahía"
+      ],
+      "fotos": [
+        "placeholder://alojamiento/03/1",
+        "placeholder://alojamiento/03/2",
+        "placeholder://alojamiento/03/3"
+      ],
+      "sugerencias": []
+    },
+    {
+      "id": "srv-alo-04",
+      "proveedor_id": "prov-anf-03",
+      "destino_id": "dest-cartagena",
+      "categoria": "alojamiento",
+      "esencial": true,
+      "subtipo": "casa",
+      "nombre": "Casa Manga Republicana",
+      "descripcion": "Casa de estilo republicano en el barrio Manga, con terraza y tres habitaciones. Zona tranquila, a diez minutos del Centro Histórico.",
+      "zona": "Manga",
+      "capacidad_personas": 6,
+      "habitaciones": 3,
+      "estancia_minima_noches": 3,
+      "unidad_precio": "por_noche",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 98600000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 78200000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 68000000
+        }
+      ],
+      "politica_cancelacion": "estricta",
+      "etiquetas": [
+        "arquitectura republicana",
+        "familias",
+        "tranquilo",
+        "terraza"
+      ],
+      "fotos": [
+        "placeholder://alojamiento/04/1",
+        "placeholder://alojamiento/04/2",
+        "placeholder://alojamiento/04/3"
+      ],
+      "sugerencias": []
+    },
+    {
+      "id": "srv-alo-05",
+      "proveedor_id": "prov-anf-04",
+      "destino_id": "dest-cartagena",
+      "categoria": "alojamiento",
+      "esencial": true,
+      "subtipo": "hostal",
+      "nombre": "Hostal Boutique Trinidad",
+      "descripcion": "Habitación privada en hostal boutique frente a la Plaza de la Trinidad, el corazón de Getsemaní. Arte urbano, música y restaurantes en la puerta.",
+      "zona": "Getsemaní",
+      "capacidad_personas": 2,
+      "habitaciones": 1,
+      "estancia_minima_noches": 1,
+      "unidad_precio": "por_noche",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 37700000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 29900000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 26000000
+        }
+      ],
+      "politica_cancelacion": "moderada",
+      "etiquetas": [
+        "vida nocturna",
+        "arte urbano",
+        "parejas",
+        "presupuesto ajustado"
+      ],
+      "fotos": [
+        "placeholder://alojamiento/05/1",
+        "placeholder://alojamiento/05/2",
+        "placeholder://alojamiento/05/3"
+      ],
+      "sugerencias": [
+        "srv-act-07",
+        "srv-act-14",
+        "srv-act-11"
+      ]
+    },
+    {
+      "id": "srv-alo-06",
+      "proveedor_id": "prov-anf-04",
+      "destino_id": "dest-cartagena",
+      "categoria": "alojamiento",
+      "esencial": true,
+      "subtipo": "casa",
+      "nombre": "Casa Getsemaní con Rooftop",
+      "descripcion": "Casa para grupos con rooftop, jacuzzi y cinco habitaciones en Getsemaní. Pensada para celebraciones y grupos de amigos.",
+      "zona": "Getsemaní",
+      "capacidad_personas": 10,
+      "habitaciones": 5,
+      "estancia_minima_noches": 1,
+      "unidad_precio": "por_noche",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 275500000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 218500000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 190000000
+        }
+      ],
+      "politica_cancelacion": "estricta",
+      "etiquetas": [
+        "grupos",
+        "rooftop",
+        "piscina",
+        "vida nocturna"
+      ],
+      "fotos": [
+        "placeholder://alojamiento/06/1",
+        "placeholder://alojamiento/06/2",
+        "placeholder://alojamiento/06/3"
+      ],
+      "sugerencias": [
+        "srv-act-07",
+        "srv-act-14",
+        "srv-act-11"
+      ]
+    },
+    {
+      "id": "srv-alo-07",
+      "proveedor_id": "prov-anf-05",
+      "destino_id": "dest-cartagena",
+      "categoria": "alojamiento",
+      "esencial": true,
+      "subtipo": "cabana",
+      "nombre": "Cabaña La Boquilla",
+      "descripcion": "Cabaña sencilla frente al mar en La Boquilla, comunidad de pescadores al norte de la ciudad. Cerca de los manglares y del kayak al atardecer.",
+      "zona": "La Boquilla",
+      "capacidad_personas": 4,
+      "habitaciones": 2,
+      "estancia_minima_noches": 2,
+      "unidad_precio": "por_noche",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 56600000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 44800000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 39000000
+        }
+      ],
+      "politica_cancelacion": "estricta",
+      "etiquetas": [
+        "frente al mar",
+        "pescadores",
+        "naturaleza",
+        "manglares"
+      ],
+      "fotos": [
+        "placeholder://alojamiento/07/1",
+        "placeholder://alojamiento/07/2",
+        "placeholder://alojamiento/07/3"
+      ],
+      "sugerencias": [
+        "srv-act-10"
+      ]
+    },
+    {
+      "id": "srv-alo-08",
+      "proveedor_id": "prov-anf-06",
+      "destino_id": "dest-cartagena",
+      "categoria": "alojamiento",
+      "esencial": true,
+      "subtipo": "casa",
+      "nombre": "Casa de Playa en Barú",
+      "descripcion": "Casa de playa con acceso directo al mar en Barú, a una hora por tierra de Cartagena. Aguas tranquilas, hamacas y noches de plancton bioluminiscente.",
+      "zona": "Barú",
+      "capacidad_personas": 8,
+      "habitaciones": 4,
+      "estancia_minima_noches": 2,
+      "unidad_precio": "por_noche",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 181200000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 143800000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 125000000
+        }
+      ],
+      "politica_cancelacion": "estricta",
+      "etiquetas": [
+        "playa privada",
+        "familias",
+        "desconexión",
+        "plancton"
+      ],
+      "fotos": [
+        "placeholder://alojamiento/08/1",
+        "placeholder://alojamiento/08/2",
+        "placeholder://alojamiento/08/3"
+      ],
+      "sugerencias": [
+        "srv-act-13",
+        "srv-act-02"
+      ]
+    },
+    {
+      "id": "srv-alo-09",
+      "proveedor_id": "prov-anf-06",
+      "destino_id": "dest-cartagena",
+      "categoria": "alojamiento",
+      "esencial": true,
+      "subtipo": "glamping",
+      "nombre": "Glamping Barú",
+      "descripcion": "Carpa de lujo con cama doble y baño privado a pocos metros del mar en Barú. Para parejas que buscan una experiencia distinta.",
+      "zona": "Barú",
+      "capacidad_personas": 2,
+      "habitaciones": 1,
+      "estancia_minima_noches": 2,
+      "unidad_precio": "por_noche",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 65200000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 51700000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 45000000
+        }
+      ],
+      "politica_cancelacion": "estricta",
+      "etiquetas": [
+        "parejas",
+        "romántico",
+        "naturaleza",
+        "playa"
+      ],
+      "fotos": [
+        "placeholder://alojamiento/09/1",
+        "placeholder://alojamiento/09/2",
+        "placeholder://alojamiento/09/3"
+      ],
+      "sugerencias": [
+        "srv-act-13",
+        "srv-act-02"
+      ]
+    },
+    {
+      "id": "srv-alo-10",
+      "proveedor_id": "prov-anf-07",
+      "destino_id": "dest-cartagena",
+      "categoria": "alojamiento",
+      "esencial": true,
+      "subtipo": "apartamento",
+      "nombre": "Apartamento Marbella",
+      "descripcion": "Apartamento a una cuadra de la playa de Marbella, entre el aeropuerto y el Centro Histórico. Práctico para llegadas tarde o salidas temprano.",
+      "zona": "Marbella",
+      "capacidad_personas": 5,
+      "habitaciones": 2,
+      "estancia_minima_noches": 1,
+      "unidad_precio": "por_noche",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 59400000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 47100000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 41000000
+        }
+      ],
+      "politica_cancelacion": "flexible",
+      "etiquetas": [
+        "playa",
+        "cerca del aeropuerto",
+        "familias"
+      ],
+      "fotos": [
+        "placeholder://alojamiento/10/1",
+        "placeholder://alojamiento/10/2",
+        "placeholder://alojamiento/10/3"
+      ],
+      "sugerencias": []
+    },
+    {
+      "id": "srv-alo-11",
+      "proveedor_id": "prov-anf-08",
+      "destino_id": "dest-cartagena",
+      "categoria": "alojamiento",
+      "esencial": true,
+      "subtipo": "casa",
+      "nombre": "Casa Isla del Rosario",
+      "descripcion": "Casa en una isla del archipiélago del Rosario, rodeada de arrecife. Se llega en lancha; perfecta para desconectarse, hacer snorkel y ver el atardecer.",
+      "zona": "Islas del Rosario",
+      "capacidad_personas": 6,
+      "habitaciones": 3,
+      "estancia_minima_noches": 2,
+      "unidad_precio": "por_noche",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 232000000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 184000000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 160000000
+        }
+      ],
+      "politica_cancelacion": "moderada",
+      "etiquetas": [
+        "isla privada",
+        "snorkel",
+        "desconexión",
+        "lancha incluida al llegar"
+      ],
+      "fotos": [
+        "placeholder://alojamiento/11/1",
+        "placeholder://alojamiento/11/2",
+        "placeholder://alojamiento/11/3"
+      ],
+      "sugerencias": [
+        "srv-act-04",
+        "srv-act-03"
+      ]
+    },
+    {
+      "id": "srv-alo-12",
+      "proveedor_id": "prov-anf-09",
+      "destino_id": "dest-cartagena",
+      "categoria": "alojamiento",
+      "esencial": true,
+      "subtipo": "apartamento",
+      "nombre": "Apartamento Crespo",
+      "descripcion": "Apartamento sencillo y cómodo en Crespo, barrio local cerca del aeropuerto y de la playa. Buena opción para presupuestos ajustados.",
+      "zona": "Crespo",
+      "capacidad_personas": 4,
+      "habitaciones": 2,
+      "estancia_minima_noches": 1,
+      "unidad_precio": "por_noche",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 43500000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 34500000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 30000000
+        }
+      ],
+      "politica_cancelacion": "flexible",
+      "etiquetas": [
+        "presupuesto ajustado",
+        "cerca del aeropuerto",
+        "barrio local"
+      ],
+      "fotos": [
+        "placeholder://alojamiento/12/1",
+        "placeholder://alojamiento/12/2",
+        "placeholder://alojamiento/12/3"
+      ],
+      "sugerencias": []
+    },
+    {
+      "id": "srv-alo-13",
+      "proveedor_id": "prov-anf-10",
+      "destino_id": "dest-cartagena",
+      "categoria": "alojamiento",
+      "esencial": true,
+      "subtipo": "cabana",
+      "nombre": "Cabañas Tierra Bomba",
+      "descripcion": "Cabaña en la isla de Tierra Bomba, a quince minutos en lancha desde la ciudad. Playa tranquila con vista al skyline de Bocagrande.",
+      "zona": "Tierra Bomba",
+      "capacidad_personas": 4,
+      "habitaciones": 2,
+      "estancia_minima_noches": 1,
+      "unidad_precio": "por_noche",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 69600000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 55200000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 48000000
+        }
+      ],
+      "politica_cancelacion": "moderada",
+      "etiquetas": [
+        "isla",
+        "playa",
+        "cerca de la ciudad",
+        "tranquilo"
+      ],
+      "fotos": [
+        "placeholder://alojamiento/13/1",
+        "placeholder://alojamiento/13/2",
+        "placeholder://alojamiento/13/3"
+      ],
+      "sugerencias": []
+    },
+    {
+      "id": "srv-alo-14",
+      "proveedor_id": "prov-anf-01",
+      "destino_id": "dest-cartagena",
+      "categoria": "alojamiento",
+      "esencial": true,
+      "subtipo": "casa",
+      "nombre": "Casa San Diego",
+      "descripcion": "Casa colonial en San Diego, la zona más tranquila de la ciudad amurallada, rodeada de cafés y restaurantes. Patio con fuente y tres habitaciones.",
+      "zona": "San Diego",
+      "capacidad_personas": 6,
+      "habitaciones": 3,
+      "estancia_minima_noches": 2,
+      "unidad_precio": "por_noche",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 166800000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 132200000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 115000000
+        }
+      ],
+      "politica_cancelacion": "moderada",
+      "etiquetas": [
+        "patio colonial",
+        "tranquilo",
+        "gastronomía",
+        "parejas"
+      ],
+      "fotos": [
+        "placeholder://alojamiento/14/1",
+        "placeholder://alojamiento/14/2",
+        "placeholder://alojamiento/14/3"
+      ],
+      "sugerencias": [
+        "srv-act-05",
+        "srv-act-08"
+      ]
+    },
+    {
+      "id": "srv-alo-15",
+      "proveedor_id": "prov-anf-03",
+      "destino_id": "dest-cartagena",
+      "categoria": "alojamiento",
+      "esencial": true,
+      "subtipo": "finca",
+      "nombre": "Finca Turbaco",
+      "descripcion": "Finca con piscina y zonas verdes en Turbaco, a 30 minutos de Cartagena. Clima más fresco, ideal para grupos grandes y familias.",
+      "zona": "Turbaco",
+      "capacidad_personas": 12,
+      "habitaciones": 6,
+      "estancia_minima_noches": 2,
+      "unidad_precio": "por_noche",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 137800000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 109200000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 95000000
+        }
+      ],
+      "politica_cancelacion": "flexible",
+      "etiquetas": [
+        "grupos",
+        "piscina",
+        "naturaleza",
+        "clima fresco"
+      ],
+      "fotos": [
+        "placeholder://alojamiento/15/1",
+        "placeholder://alojamiento/15/2",
+        "placeholder://alojamiento/15/3"
+      ],
+      "sugerencias": []
+    },
+    {
+      "id": "srv-act-01",
+      "proveedor_id": "prov-ope-01",
+      "destino_id": "dest-cartagena",
+      "categoria": "actividad",
+      "esencial": false,
+      "subtipo": "lancha",
+      "nombre": "Lancha privada a Islas del Rosario",
+      "descripcion": "Día completo en lancha privada por las Islas del Rosario: paradas para nadar, snorkel en arrecife y almuerzo de pescado frito en la isla. Salida desde el muelle de La Bodeguita.",
+      "zona": "Islas del Rosario",
+      "duracion_horas": 8,
+      "cupo_por_salida": 10,
+      "horarios": [
+        "08:00"
+      ],
+      "unidad_precio": "por_grupo",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 220500000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 193500000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 180000000
+        }
+      ],
+      "politica_cancelacion": "moderada",
+      "etiquetas": [
+        "privado",
+        "islas",
+        "snorkel",
+        "familias",
+        "grupos"
+      ],
+      "fotos": [
+        "placeholder://actividad/01/1",
+        "placeholder://actividad/01/2",
+        "placeholder://actividad/01/3"
+      ]
+    },
+    {
+      "id": "srv-act-02",
+      "proveedor_id": "prov-ope-06",
+      "destino_id": "dest-cartagena",
+      "categoria": "actividad",
+      "esencial": false,
+      "subtipo": "lancha",
+      "nombre": "Tour compartido Islas del Rosario y Playa Blanca",
+      "descripcion": "Recorrido en lancha compartida por las Islas del Rosario con parada en Playa Blanca, en Barú. Incluye almuerzo típico. La opción más económica para conocer las islas.",
+      "zona": "Islas del Rosario",
+      "duracion_horas": 8,
+      "cupo_por_salida": 30,
+      "horarios": [
+        "08:30"
+      ],
+      "unidad_precio": "por_persona",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 27000000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 23600000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 22000000
+        }
+      ],
+      "politica_cancelacion": "moderada",
+      "etiquetas": [
+        "compartido",
+        "islas",
+        "playa",
+        "presupuesto ajustado"
+      ],
+      "fotos": [
+        "placeholder://actividad/02/1",
+        "placeholder://actividad/02/2",
+        "placeholder://actividad/02/3"
+      ]
+    },
+    {
+      "id": "srv-act-03",
+      "proveedor_id": "prov-ope-02",
+      "destino_id": "dest-cartagena",
+      "categoria": "actividad",
+      "esencial": false,
+      "subtipo": "buceo",
+      "nombre": "Bautizo de buceo en Islas del Rosario",
+      "descripcion": "Primera inmersión con instructor certificado en el Parque Nacional Corales del Rosario. No necesitas experiencia; incluye equipo y transporte en lancha.",
+      "zona": "Islas del Rosario",
+      "duracion_horas": 6,
+      "cupo_por_salida": 6,
+      "horarios": [
+        "08:00"
+      ],
+      "unidad_precio": "por_persona",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 58800000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 51600000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 48000000
+        }
+      ],
+      "politica_cancelacion": "flexible",
+      "etiquetas": [
+        "buceo",
+        "aventura",
+        "sin experiencia",
+        "islas"
+      ],
+      "fotos": [
+        "placeholder://actividad/03/1",
+        "placeholder://actividad/03/2",
+        "placeholder://actividad/03/3"
+      ]
+    },
+    {
+      "id": "srv-act-04",
+      "proveedor_id": "prov-ope-02",
+      "destino_id": "dest-cartagena",
+      "categoria": "actividad",
+      "esencial": false,
+      "subtipo": "snorkel",
+      "nombre": "Snorkel en arrecife",
+      "descripcion": "Sesión guiada de snorkel en un arrecife poco profundo del archipiélago. Apta para niños y personas que no nadan muy bien, con chaleco.",
+      "zona": "Islas del Rosario",
+      "duracion_horas": 3,
+      "cupo_por_salida": 12,
+      "horarios": [
+        "09:00",
+        "13:00"
+      ],
+      "unidad_precio": "por_persona",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 19600000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 17200000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 16000000
+        }
+      ],
+      "politica_cancelacion": "estricta",
+      "etiquetas": [
+        "snorkel",
+        "familias",
+        "niños",
+        "islas"
+      ],
+      "fotos": [
+        "placeholder://actividad/04/1",
+        "placeholder://actividad/04/2",
+        "placeholder://actividad/04/3"
+      ]
+    },
+    {
+      "id": "srv-act-05",
+      "proveedor_id": "prov-ope-03",
+      "destino_id": "dest-cartagena",
+      "categoria": "actividad",
+      "esencial": false,
+      "subtipo": "tour_a_pie",
+      "nombre": "Tour a pie por la Ciudad Amurallada",
+      "descripcion": "Recorrido guiado por plazas, balcones e iglesias de la ciudad amurallada, con historias de la colonia, los piratas y la independencia.",
+      "zona": "Centro Histórico",
+      "duracion_horas": 3,
+      "cupo_por_salida": 15,
+      "horarios": [
+        "08:00",
+        "16:00"
+      ],
+      "unidad_precio": "por_persona",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 11000000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 9700000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 9000000
+        }
+      ],
+      "politica_cancelacion": "moderada",
+      "etiquetas": [
+        "historia",
+        "cultura",
+        "caminar",
+        "primera vez"
+      ],
+      "fotos": [
+        "placeholder://actividad/05/1",
+        "placeholder://actividad/05/2",
+        "placeholder://actividad/05/3"
+      ]
+    },
+    {
+      "id": "srv-act-06",
+      "proveedor_id": "prov-ope-03",
+      "destino_id": "dest-cartagena",
+      "categoria": "actividad",
+      "esencial": false,
+      "subtipo": "historia",
+      "nombre": "Castillo San Felipe de Barajas",
+      "descripcion": "Visita guiada a la fortaleza más grande construida por los españoles en América, con sus túneles y vistas de la ciudad. Incluye entrada.",
+      "zona": "San Lázaro",
+      "duracion_horas": 2,
+      "cupo_por_salida": 20,
+      "horarios": [
+        "09:00",
+        "14:00"
+      ],
+      "unidad_precio": "por_persona",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 13500000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 11800000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 11000000
+        }
+      ],
+      "politica_cancelacion": "estricta",
+      "etiquetas": [
+        "historia",
+        "fortificaciones",
+        "fotografía"
+      ],
+      "fotos": [
+        "placeholder://actividad/06/1",
+        "placeholder://actividad/06/2",
+        "placeholder://actividad/06/3"
+      ]
+    },
+    {
+      "id": "srv-act-07",
+      "proveedor_id": "prov-ope-04",
+      "destino_id": "dest-cartagena",
+      "categoria": "actividad",
+      "esencial": false,
+      "subtipo": "gastronomia",
+      "nombre": "Tour gastronómico por Getsemaní",
+      "descripcion": "Recorrido a pie probando arepa de huevo, carimañola, ceviche, frutas tropicales y raspao, mientras conoces el arte urbano de Getsemaní.",
+      "zona": "Getsemaní",
+      "duracion_horas": 3,
+      "cupo_por_salida": 10,
+      "horarios": [
+        "11:00",
+        "17:00"
+      ],
+      "unidad_precio": "por_persona",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 23300000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 20400000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 19000000
+        }
+      ],
+      "politica_cancelacion": "estricta",
+      "etiquetas": [
+        "comida",
+        "cultura",
+        "caminar",
+        "local"
+      ],
+      "fotos": [
+        "placeholder://actividad/07/1",
+        "placeholder://actividad/07/2",
+        "placeholder://actividad/07/3"
+      ]
+    },
+    {
+      "id": "srv-act-08",
+      "proveedor_id": "prov-ope-04",
+      "destino_id": "dest-cartagena",
+      "categoria": "actividad",
+      "esencial": false,
+      "subtipo": "gastronomia",
+      "nombre": "Clase de cocina caribeña",
+      "descripcion": "Visita al mercado de Bazurto y clase práctica para cocinar arroz con coco, pescado frito y patacones con una cocinera local. Buen plan si llueve.",
+      "zona": "Getsemaní",
+      "duracion_horas": 4,
+      "cupo_por_salida": 8,
+      "horarios": [
+        "10:00"
+      ],
+      "unidad_precio": "por_persona",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 31800000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 28000000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 26000000
+        }
+      ],
+      "politica_cancelacion": "estricta",
+      "etiquetas": [
+        "comida",
+        "experiencia",
+        "parejas",
+        "lluvia"
+      ],
+      "fotos": [
+        "placeholder://actividad/08/1",
+        "placeholder://actividad/08/2",
+        "placeholder://actividad/08/3"
+      ]
+    },
+    {
+      "id": "srv-act-09",
+      "proveedor_id": "prov-ope-01",
+      "destino_id": "dest-cartagena",
+      "categoria": "actividad",
+      "esencial": false,
+      "subtipo": "velero",
+      "nombre": "Atardecer en velero por la bahía",
+      "descripcion": "Paseo en velero por la bahía al atardecer, con vista a la ciudad amurallada y a Bocagrande. Incluye una bebida.",
+      "zona": "Bahía de Cartagena",
+      "duracion_horas": 2,
+      "cupo_por_salida": 12,
+      "horarios": [
+        "17:00"
+      ],
+      "unidad_precio": "por_persona",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 28200000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 24700000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 23000000
+        }
+      ],
+      "politica_cancelacion": "flexible",
+      "etiquetas": [
+        "romántico",
+        "parejas",
+        "atardecer",
+        "relajado"
+      ],
+      "fotos": [
+        "placeholder://actividad/09/1",
+        "placeholder://actividad/09/2",
+        "placeholder://actividad/09/3"
+      ]
+    },
+    {
+      "id": "srv-act-10",
+      "proveedor_id": "prov-ope-05",
+      "destino_id": "dest-cartagena",
+      "categoria": "actividad",
+      "esencial": false,
+      "subtipo": "naturaleza",
+      "nombre": "Kayak por los manglares de La Boquilla",
+      "descripcion": "Recorrido en kayak o canoa por los túneles de manglar con guías de la comunidad de La Boquilla. Se ven aves, cangrejos y la pesca artesanal.",
+      "zona": "La Boquilla",
+      "duracion_horas": 3,
+      "cupo_por_salida": 10,
+      "horarios": [
+        "06:00",
+        "16:00"
+      ],
+      "unidad_precio": "por_persona",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 14700000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 12900000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 12000000
+        }
+      ],
+      "politica_cancelacion": "estricta",
+      "etiquetas": [
+        "naturaleza",
+        "aves",
+        "comunidad local",
+        "atardecer"
+      ],
+      "fotos": [
+        "placeholder://actividad/10/1",
+        "placeholder://actividad/10/2",
+        "placeholder://actividad/10/3"
+      ]
+    },
+    {
+      "id": "srv-act-11",
+      "proveedor_id": "prov-ope-07",
+      "destino_id": "dest-cartagena",
+      "categoria": "actividad",
+      "esencial": false,
+      "subtipo": "fiesta",
+      "nombre": "Chiva rumbera",
+      "descripcion": "Recorrido nocturno por la ciudad en un bus tradicional decorado, con música en vivo y parada en una discoteca. Plan para grupos con ganas de fiesta.",
+      "zona": "Bocagrande",
+      "duracion_horas": 4,
+      "cupo_por_salida": 40,
+      "horarios": [
+        "20:00"
+      ],
+      "unidad_precio": "por_persona",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 10400000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 9100000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 8500000
+        }
+      ],
+      "politica_cancelacion": "estricta",
+      "etiquetas": [
+        "fiesta",
+        "grupos",
+        "noche",
+        "música"
+      ],
+      "fotos": [
+        "placeholder://actividad/11/1",
+        "placeholder://actividad/11/2",
+        "placeholder://actividad/11/3"
+      ]
+    },
+    {
+      "id": "srv-act-12",
+      "proveedor_id": "prov-ope-08",
+      "destino_id": "dest-cartagena",
+      "categoria": "actividad",
+      "esencial": false,
+      "subtipo": "naturaleza",
+      "nombre": "Volcán del Totumo",
+      "descripcion": "Excursión al volcán de lodo del Totumo para flotar en el barro, seguida de un baño en la ciénaga. Incluye transporte desde Cartagena.",
+      "zona": "Santa Catalina",
+      "duracion_horas": 6,
+      "cupo_por_salida": 20,
+      "horarios": [
+        "08:00"
+      ],
+      "unidad_precio": "por_persona",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 18400000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 16100000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 15000000
+        }
+      ],
+      "politica_cancelacion": "flexible",
+      "etiquetas": [
+        "aventura",
+        "naturaleza",
+        "diferente",
+        "fotografía"
+      ],
+      "fotos": [
+        "placeholder://actividad/12/1",
+        "placeholder://actividad/12/2",
+        "placeholder://actividad/12/3"
+      ]
+    },
+    {
+      "id": "srv-act-13",
+      "proveedor_id": "prov-ope-06",
+      "destino_id": "dest-cartagena",
+      "categoria": "actividad",
+      "esencial": false,
+      "subtipo": "naturaleza",
+      "nombre": "Plancton bioluminiscente en Barú",
+      "descripcion": "Salida nocturna en lancha pequeña para nadar entre plancton que brilla en el agua. Solo se ve en noches oscuras; ideal si te quedas en Barú.",
+      "zona": "Barú",
+      "duracion_horas": 2,
+      "cupo_por_salida": 12,
+      "horarios": [
+        "19:30"
+      ],
+      "unidad_precio": "por_persona",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 17200000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 15000000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 14000000
+        }
+      ],
+      "politica_cancelacion": "estricta",
+      "etiquetas": [
+        "noche",
+        "naturaleza",
+        "romántico",
+        "barú"
+      ],
+      "fotos": [
+        "placeholder://actividad/13/1",
+        "placeholder://actividad/13/2",
+        "placeholder://actividad/13/3"
+      ]
+    },
+    {
+      "id": "srv-act-14",
+      "proveedor_id": "prov-ope-03",
+      "destino_id": "dest-cartagena",
+      "categoria": "actividad",
+      "esencial": false,
+      "subtipo": "tour_a_pie",
+      "nombre": "Tour de arte urbano en Getsemaní",
+      "descripcion": "Recorrido por los murales y grafitis de Getsemaní con un artista local que explica las historias del barrio.",
+      "zona": "Getsemaní",
+      "duracion_horas": 2,
+      "cupo_por_salida": 15,
+      "horarios": [
+        "10:00",
+        "16:00"
+      ],
+      "unidad_precio": "por_persona",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 8600000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 7500000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 7000000
+        }
+      ],
+      "politica_cancelacion": "estricta",
+      "etiquetas": [
+        "arte",
+        "cultura",
+        "fotografía",
+        "caminar"
+      ],
+      "fotos": [
+        "placeholder://actividad/14/1",
+        "placeholder://actividad/14/2",
+        "placeholder://actividad/14/3"
+      ]
+    },
+    {
+      "id": "srv-act-15",
+      "proveedor_id": "prov-ope-01",
+      "destino_id": "dest-cartagena",
+      "categoria": "actividad",
+      "esencial": false,
+      "subtipo": "pesca",
+      "nombre": "Pesca artesanal al amanecer",
+      "descripcion": "Salida con pescadores locales al amanecer para pescar con técnicas artesanales. Si tienes suerte, el almuerzo es lo que pesques.",
+      "zona": "Bahía de Cartagena",
+      "duracion_horas": 4,
+      "cupo_por_salida": 6,
+      "horarios": [
+        "05:30"
+      ],
+      "unidad_precio": "por_grupo",
+      "tarifas": [
+        {
+          "temporada": "alta",
+          "precio_centavos": 79600000
+        },
+        {
+          "temporada": "media",
+          "precio_centavos": 69900000
+        },
+        {
+          "temporada": "baja",
+          "precio_centavos": 65000000
+        }
+      ],
+      "politica_cancelacion": "flexible",
+      "etiquetas": [
+        "pesca",
+        "amanecer",
+        "privado",
+        "experiencia local"
+      ],
+      "fotos": [
+        "placeholder://actividad/15/1",
+        "placeholder://actividad/15/2",
+        "placeholder://actividad/15/3"
+      ]
+    }
+  ]
+}

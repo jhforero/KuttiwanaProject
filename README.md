@@ -1,0 +1,41 @@
+# Kuttiwana
+
+Marketplace turístico con un **agente de voz con IA** que arma planes de viaje completos dentro de Colombia: alojamiento de anfitriones locales más actividades de proveedores independientes, con un solo pago y sugerencias adicionales (upselling) durante la conversación.
+
+> "Quiero ir a Cartagena". "¡Listo! ¿Para cuándo? ¿Con quién vas?..."
+
+Este repositorio es ante todo una **pieza de portafolio de arquitectura de software**: las decisiones están documentadas y justificadas, y el código demuestra que funcionan.
+
+## Estado
+
+**Sprint 0 (arquitectura) cerrado.** El siguiente paso es el *walking skeleton*: una frase de voz que atraviese todo el sistema.
+
+## Documentación
+
+| Documento | Contenido |
+|---|---|
+| [Decisiones de arquitectura (ADRs)](docs/adr/README.md) | 20 decisiones con contexto, alternativas y consecuencias; índice, hipótesis y pendientes |
+| [Arquitectura de negocio](docs/architecture/arquitectura-de-negocio.md) | Actores, mapa de capacidades, cadena de valor, modelo de negocio |
+| [Mapa de contextos (DDD)](docs/architecture/mapa-de-contextos.md) | Subdominios, contextos delimitados, relaciones, lenguaje ubicuo, eventos |
+| [Diagramas C4](docs/architecture/c4.md) | Contexto, contenedores, despliegue local y en AWS |
+
+## Stack
+
+React Native (Expo) · React · Python (FastAPI) · LiveKit Agents · PostgreSQL + pgvector · Docker Compose · AWS (destino) · Terraform
+
+## Estructura
+
+```
+docs/adr/            Decisiones de arquitectura
+docs/architecture/   Arquitectura de negocio, mapa de contextos, C4
+tools/seed/          Generador de datos ficticios
+seed/cartagena/      Catálogo ficticio de Cartagena (generado)
+```
+
+## Datos de prueba
+
+```bash
+python tools/seed/generar_catalogo.py
+```
+
+Todos los datos son ficticios. Ver [tools/seed/README.md](tools/seed/README.md).

@@ -1,0 +1,52 @@
+# ADR-0015: App del viajero en React Native (Expo) y panel web separado para proveedores
+
+- **Estado:** Aceptada
+- **Fecha:** 2026-12-01
+- **Reemplaza a:** [ADR-0004](0004-cliente-pwa.md)
+
+## Contexto
+
+El [ADR-0004](0004-cliente-pwa.md) eligió una PWA para tener una sola base de código y una demo que se comparte con un enlace. Al revisar esa decisión contra la propuesta de valor aparece un problema: **la voz es el gancho del producto** ("un Jarvis en el celular"), y la experiencia de voz es justo donde una PWA es más débil:
+
+- En iOS, las PWA tienen restricciones de audio, de micrófono y de ejecución en segundo plano. Las notificaciones push también son más limitadas.
+- Una conversación de voz se interrumpe si el usuario bloquea la pantalla o cambia de app.
+- No hay presencia en las tiendas de apps, que es donde el viajero espera encontrar una app de viajes.
+
+Además, como pieza de portafolio, una app móvil nativa demuestra una capacidad distinta (desarrollo móvil) a la de una web.
+
+## Opciones consideradas
+
+1. **Mantener la PWA** ([ADR-0004](0004-cliente-pwa.md)): más simple, pero con una experiencia de voz débil en el canal principal.
+2. **Apps nativas** (Swift + Kotlin): la mejor experiencia, pero dos bases de código; inviable para una persona.
+3. **Flutter:** una sola base de código móvil y buen rendimiento, pero con Dart como lenguaje adicional y menos ejemplos de agentes de voz que en el ecosistema React.
+4. **React Native con Expo:** una base de código para iOS y Android, ecosistema React y SDK de LiveKit disponible para React Native.
+
+## Decisión
+
+**React Native con Expo para la app del viajero** y una **web separada y sencilla para los proveedores**.
+
+```
+apps/
+  mobile/          → React Native (Expo): voz, chat, tarjeta de plan, checkout
+  provider-web/    → Web sencilla (React + Vite): publicar servicios, documentos, reservas
+```
+
+- **Audio:** WebRTC mediante el SDK de LiveKit para React Native. La arquitectura de voz del [ADR-0006](0006-arquitectura-de-voz-en-cascada.md) no cambia; solo cambia el cliente.
+- **Expo con *development builds*:** WebRTC requiere módulos nativos, así que no se usa Expo Go. Se compila con EAS Build.
+- **La interfaz multimodal** del [ADR-0007](0007-voz-para-conversar-pantalla-para-confirmar.md) se mantiene. La sincronización del plan en pantalla usa el canal de datos de LiveKit.
+- **El panel de proveedores sigue siendo web**, porque los proveedores trabajan desde el computador (subir documentos, gestionar disponibilidad). Una app móvil para ellos no aporta valor en el MVP.
+- **Distribución de la demo:** TestFlight (iOS) y APK interno o pruebas internas de Google Play (Android), más un **video de la demo** en el README del repositorio para los revisores que no instalen la app.
+- **Tipos del cliente:** se generan desde el contrato OpenAPI del backend (ver [ADR-0016](0016-backend-y-agente-en-python.md)).
+
+## Consecuencias
+
+- ✅ La experiencia de voz es estable en iOS y Android, sin las restricciones de las PWA.
+- ✅ Habilita notificaciones push reales (confirmación de reserva, recordatorios, upselling durante el viaje).
+- ✅ El portafolio suma desarrollo móvil multiplataforma.
+- ⚠️ Son dos superficies de frontend (móvil + web de proveedores) en lugar de una.
+- ⚠️ La demo ya no se comparte con un solo enlace; se compensa con el video y las builds de prueba.
+- ⚠️ Hay un ciclo de compilación y publicación más lento que en la web. Las actualizaciones de JavaScript se pueden enviar *over-the-air* con EAS Update cuando no cambian módulos nativos.
+
+## Lección registrada
+
+El ADR-0004 optimizó la **velocidad de desarrollo** cuando la propuesta de valor exigía optimizar la **calidad de la experiencia de voz**. Las decisiones de cliente deben evaluarse primero contra el canal principal de la propuesta de valor.

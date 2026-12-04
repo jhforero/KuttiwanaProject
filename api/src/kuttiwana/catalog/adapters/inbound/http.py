@@ -1,0 +1,160 @@
+"""Endpoints HTTP del lado de escritura del Catálogo (los usa la web de proveedores y el cargador)."""
+
+from __future__ import annotations
+
+from datetime import date
+from typing import Any
+
+from fastapi import APIRouter, Depends, Request
+from pydantic import BaseModel, Field
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from kuttiwana.catalog.adapters.outbound.repositorios_sql import (
+    SqlCalendarioRepositorio,
+    SqlProveedoresHabilitados,
+    SqlServicioRepositorio,
+    SqlTemporadasRepositorio,
+)
+from kuttiwana.catalog.application import comandos as cmd
+from kuttiwana.catalog.domain.servicio import (
+    Categoria,
+    EntradaDisponibilidad,
+    PoliticaCancelacion,
+    Servicio,
+    UnidadPrecio,
+)
+from kuttiwana.catalog.domain.temporadas import CalendarioDeTemporadas, RangoAnual, Temporada
+from kuttiwana.shared.actor import Actor
+from kuttiwana.shared.errores import NoEncontrado
+from kuttiwana.shared.http import actor_actual, despachar_ahora, sesion
+
+router = APIRouter(prefix="/catalogo", tags=["Catálogo"])
+
+
+# ------------------------------------------------------------------ Temporadas
+
+
+class RangoEntrada(BaseModel):
+    desde: str = Field(pattern=r"^\d{2}-\d{2}$")
+    hasta: str = Field(pattern=r"^\d{2}-\d{2}$")
+
+
+class TemporadaEntrada(BaseModel):
+    id: str = Field(min_length=1, max_length=30)
+    nombre: str = Field(min_length=1, max_length=60)
+    rangos: list[RangoEntrada] = Field(default_factory=list)
+
+
+class TemporadasEntrada(BaseModel):
+    temporadas: list[TemporadaEntrada] = Field(min_length=1)
+    por_defecto: str
+
+
+@router.put("/temporadas", status_code=204)
+async def definir_temporadas(
+    entrada: TemporadasEntrada, actor: Actor = Depends(actor_actual), s: AsyncSession = Depends(sesion)
+) -> None:
+    calendario = CalendarioDeTemporadas(
+        temporadas=tuple(
+            Temporada(t.id, t.nombre, tuple(RangoAnual(r.desde, r.hasta) for r in t.rangos))
+            for t in entrada.temporadas
+        ),
+        por_defecto=entrada.por_defecto,
+    )
+    async with s.begin():
+        await cmd.definir_temporadas(actor, calendario, SqlTemporadasRepositorio(s))
+
+
+# ------------------------------------------------------------------ Servicios
+
+
+class ServicioEntrada(BaseModel):
+    id: str = Field(min_length=1, max_length=64, pattern=r"^[a-z0-9-]+$")
+    proveedor_id: str
+    categoria: Categoria
+    subtipo: str = Field(max_length=40)
+    nombre: str = Field(min_length=1, max_length=300)
+    descripcion: str = Field(max_length=4000)
+    zona: str = Field(min_length=1, max_length=80)
+    capacidad: int = Field(ge=1, le=500)
+    unidad_precio: UnidadPrecio
+    tarifas_centavos: dict[str, int]
+    politica_cancelacion: PoliticaCancelacion
+    etiquetas: list[str] = Field(default_factory=list)
+    detalles: dict[str, Any] = Field(default_factory=dict)
+    sugerencias: list[str] = Field(default_factory=list)
+
+
+class ServicioSalida(BaseModel):
+    id: str
+    proveedor_id: str
+    categoria: str
+    nombre: str
+    estado: str
+    motivo_revision: str | None
+
+    @classmethod
+    def de(cls, sv: Servicio) -> ServicioSalida:
+        return cls(
+            id=sv.id,
+            proveedor_id=sv.proveedor_id,
+            categoria=sv.categoria.value,
+            nombre=sv.nombre,
+            estado=sv.estado.value,
+            motivo_revision=sv.motivo_revision,
+        )
+
+
+@router.post("/servicios", status_code=201, response_model=ServicioSalida)
+async def publicar(
+    entrada: ServicioEntrada, request: Request, actor: Actor = Depends(actor_actual), s: AsyncSession = Depends(sesion)
+) -> ServicioSalida:
+    async with s.begin():
+        servicio = await cmd.publicar_servicio(
+            actor,
+            cmd.PublicarServicio(**entrada.model_dump()),
+            SqlServicioRepositorio(s),
+            SqlProveedoresHabilitados(s),
+            SqlTemporadasRepositorio(s),
+        )
+    await despachar_ahora(request)
+    return ServicioSalida.de(servicio)
+
+
+@router.get("/servicios/{servicio_id}", response_model=ServicioSalida)
+async def consultar(servicio_id: str, s: AsyncSession = Depends(sesion)) -> ServicioSalida:
+    servicio = await SqlServicioRepositorio(s).obtener(servicio_id)
+    if servicio is None:
+        raise NoEncontrado(f"No existe el servicio {servicio_id}")
+    return ServicioSalida.de(servicio)
+
+
+# ------------------------------------------------------------------ Disponibilidad
+
+
+class EntradaDisponibilidadIn(BaseModel):
+    fecha: date
+    hora: str = ""
+    disponible: bool | None = None
+    cupos: int | None = Field(default=None, ge=0)
+
+
+class DisponibilidadEntrada(BaseModel):
+    entradas: list[EntradaDisponibilidadIn] = Field(min_length=1, max_length=2000)
+
+
+@router.put("/servicios/{servicio_id}/disponibilidad")
+async def registrar_disponibilidad(
+    servicio_id: str,
+    entrada: DisponibilidadEntrada,
+    request: Request,
+    actor: Actor = Depends(actor_actual),
+    s: AsyncSession = Depends(sesion),
+) -> dict[str, int]:
+    entradas = [EntradaDisponibilidad(**e.model_dump()) for e in entrada.entradas]
+    async with s.begin():
+        n = await cmd.registrar_disponibilidad(
+            actor, servicio_id, entradas, SqlServicioRepositorio(s), SqlCalendarioRepositorio(s)
+        )
+    await despachar_ahora(request)
+    return {"entradas_registradas": n}

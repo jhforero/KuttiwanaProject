@@ -26,7 +26,14 @@ Los precios están en **centavos de COP** (enteros), como exige el [ADR-0010](..
 
 ## Cómo entran al sistema
 
-Estos archivos **no se insertan directamente en la base de datos**. Un cargador (siguiente sprint) los envía a la API con los mismos comandos que usaría un proveedor real:
+Estos archivos **no se insertan directamente en la base de datos**. El cargador `cargar_catalogo.py` los envía a la API con los mismos comandos que usaría un proveedor real:
+
+```bash
+python3 tools/seed/cargar_catalogo.py            # API en http://localhost:8000
+python3 tools/seed/cargar_catalogo.py --api URL  # otra dirección
+```
+
+Es idempotente (si algo ya existe, lo salta) y termina con una búsqueda de prueba. Pasos:
 
 1. Registrar proveedor → enviar documentos → verificar (contexto Proveedores).
 2. Publicar servicio, tarifas y disponibilidad (contexto Catálogo).

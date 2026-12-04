@@ -8,7 +8,24 @@ Este repositorio es ante todo una **pieza de portafolio de arquitectura de softw
 
 ## Estado
 
-**Sprint 0 (arquitectura) cerrado.** El siguiente paso es el *walking skeleton*: una frase de voz que atraviese todo el sistema.
+- **v0.1.0 · Sprint 0 (arquitectura):** cerrado.
+- **Sprint 1 (walking skeleton), en curso:** API con Proveedores, Catálogo (CQRS) y las primeras herramientas del agente, con el catálogo de Cartagena cargado. Siguen la sesión y el plan, la cotización y el agente de voz.
+
+## Cómo correrlo en tu Mac
+
+Necesitas [Docker Desktop](https://www.docker.com/products/docker-desktop/) y `git`.
+
+```bash
+git clone https://github.com/jhforero/KuttiwanaProject.git
+cd KuttiwanaProject
+docker compose up --build -d          # base de datos + API
+python3 tools/seed/cargar_catalogo.py # carga los datos ficticios de Cartagena
+```
+
+- Documentación interactiva de la API: http://localhost:8000/docs
+- Para detener todo: `docker compose down` (agrega `-v` para borrar también los datos)
+
+Para correr las pruebas, instala [uv](https://docs.astral.sh/uv/) (`brew install uv`) y luego `cd api && uv sync && uv run pytest`. Más detalles en [api/README.md](api/README.md).
 
 ## Documentación
 
@@ -27,9 +44,11 @@ React Native (Expo) · React · Python (FastAPI) · LiveKit Agents · PostgreSQL
 ## Estructura
 
 ```
+api/                 API en Python (FastAPI): Proveedores, Catálogo, herramientas del agente
 docs/adr/            Decisiones de arquitectura
 docs/architecture/   Arquitectura de negocio, mapa de contextos, C4
-tools/seed/          Generador de datos ficticios
+tools/seed/          Generador y cargador de datos ficticios
+infra/               Configuración de infraestructura local
 seed/cartagena/      Catálogo ficticio de Cartagena (generado)
 ```
 

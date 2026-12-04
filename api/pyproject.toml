@@ -1,0 +1,113 @@
+[project]
+name = "kuttiwana-api"
+version = "0.2.0.dev0"
+description = "API de Kuttiwana: monolito modular (ADR-0003, ADR-0016)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30",
+    "alembic>=1.14",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "httpx>=0.28",
+    "import-linter>=2.1",
+    "ruff>=0.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/kuttiwana"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+# --------------------------------------------------------------------------------------
+# Fronteras de arquitectura verificadas en CI (ADR-0003, ADR-0021)
+# --------------------------------------------------------------------------------------
+[tool.importlinter]
+root_package = "kuttiwana"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Clean Architecture en Proveedores: domain <- application <- adapters"
+type = "layers"
+layers = [
+    "kuttiwana.providers.adapters",
+    "kuttiwana.providers.application",
+    "kuttiwana.providers.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Clean Architecture en Catálogo: domain <- application <- adapters"
+type = "layers"
+layers = [
+    "kuttiwana.catalog.adapters",
+    "kuttiwana.catalog.application",
+    "kuttiwana.catalog.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "El dominio no conoce infraestructura"
+type = "forbidden"
+source_modules = [
+    "kuttiwana.providers.domain",
+    "kuttiwana.catalog.domain",
+]
+forbidden_modules = [
+    "fastapi",
+    "sqlalchemy",
+    "asyncpg",
+    "pydantic",
+    "kuttiwana.shared.db",
+    "kuttiwana.shared.outbox",
+]
+
+[[tool.importlinter.contracts]]
+name = "Proveedores no depende de otros módulos (es upstream de Catálogo)"
+type = "forbidden"
+source_modules = ["kuttiwana.providers"]
+forbidden_modules = ["kuttiwana.catalog", "kuttiwana.planning"]
+
+[[tool.importlinter.contracts]]
+name = "Catálogo no depende de Planificación (es upstream)"
+type = "forbidden"
+source_modules = ["kuttiwana.catalog"]
+forbidden_modules = ["kuttiwana.planning"]
+
+[[tool.importlinter.contracts]]
+name = "Planificación solo usa la API pública de Catálogo"
+type = "forbidden"
+source_modules = ["kuttiwana.planning"]
+forbidden_modules = [
+    "kuttiwana.catalog.domain",
+    "kuttiwana.catalog.application",
+    "kuttiwana.catalog.adapters",
+    "kuttiwana.providers",
+]
+# Se permite pasar por el paquete público kuttiwana.catalog (que internamente usa sus capas)
+allow_indirect_imports = true
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Header"]

@@ -246,7 +246,7 @@ def generar(semilla: int, desde: date, dias: int) -> dict:
     proveedores.append({
         "id": "prov-ope-99", "rol": "operador_actividades", "nombre": "Lanchas Vencidas (prueba)",
         "tipo_persona": "empresa", "rnt": rnt_ficticio(rng), "estado": "SUSPENDIDO",
-        "motivo_suspension": "RNT vencido", "documentos": ["rnt", "permiso_embarcacion"],
+        "motivo_suspension": "RNT vencido", "documentos": ["rnt", "identificacion", "permiso_embarcacion"],
         "cuenta_dispersion": None,
     })
 

@@ -1,0 +1,33 @@
+# Entorno local de Kuttiwana (ADR-0020). Uso: docker compose up --build
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: kuttiwana
+      POSTGRES_PASSWORD: kuttiwana
+      POSTGRES_DB: kuttiwana
+    ports:
+      - "5432:5432"
+    volumes:
+      - datos-db:/var/lib/postgresql/data
+      - ./infra/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kuttiwana -d kuttiwana"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./api
+    environment:
+      KUTTIWANA_DATABASE_URL: postgresql+asyncpg://kuttiwana:kuttiwana@db:5432/kuttiwana
+      KUTTIWANA_DEMO_ACTOR: admin:admin-demo
+      KUTTIWANA_ALLOW_DEMO_ACTOR_HEADER: "true"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  datos-db:

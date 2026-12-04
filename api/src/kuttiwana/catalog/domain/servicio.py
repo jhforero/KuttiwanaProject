@@ -141,6 +141,18 @@ class Servicio:
         servicio.eventos.append(EventoDeDominio(tipo=EVENTO_SERVICIO_PUBLICADO, datos=servicio.instantanea()))
         return servicio
 
+    def precio_estadia(self, temporadas_por_noche: list[str]) -> Dinero:
+        """Suma la tarifa de cada noche según su temporada."""
+        if self.categoria is not Categoria.ALOJAMIENTO:
+            raise ReglaDeNegocioViolada("Solo un alojamiento tiene precio por estadía")
+        return sum((self.tarifas[t] for t in temporadas_por_noche), Dinero.cero())
+
+    def precio_actividad(self, temporada: str, personas: int) -> Dinero:
+        if self.categoria is not Categoria.ACTIVIDAD:
+            raise ReglaDeNegocioViolada("Solo una actividad tiene precio por salida")
+        tarifa = self.tarifas[temporada]
+        return tarifa.por(personas) if self.unidad_precio is UnidadPrecio.POR_PERSONA else tarifa
+
     def instantanea(self) -> dict[str, Any]:
         """Representación completa del servicio: contrato del evento y del almacenamiento."""
         return {

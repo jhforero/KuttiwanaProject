@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import httpx
@@ -25,7 +26,21 @@ TABLAS = [
     "catalog.proveedores_habilitados", "catalog.temporadas", "catalog.servicios", "catalog.calendario",
     "catalog.outbox", "catalog.eventos_procesados", "catalog.lectura_ficha_servicio",
     "catalog.lectura_disponibilidad",
+    "planning.sesiones", "planning.planes", "planning.outbox",
 ]
+
+
+class RelojAjustable:
+    """Reloj de pruebas: permite simular el paso del tiempo (vencimiento de cotizaciones)."""
+
+    def __init__(self) -> None:
+        self.momento = datetime(2027, 1, 1, 12, 0, tzinfo=UTC)
+
+    def ahora(self) -> datetime:
+        return self.momento
+
+    def avanzar(self, **delta) -> None:
+        self.momento += timedelta(**delta)
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -41,13 +56,19 @@ async def app(esquema):
     from kuttiwana.config import Settings
     from kuttiwana.main import crear_app
 
-    aplicacion = crear_app(Settings(database_url=URL), despachador_en_segundo_plano=False)
+    aplicacion = crear_app(Settings(database_url=URL), despachador_en_segundo_plano=False, reloj=RelojAjustable())
     async with aplicacion.router.lifespan_context(aplicacion):
         yield aplicacion
 
 
+@pytest.fixture
+def reloj(app) -> RelojAjustable:
+    return app.state.reloj
+
+
 @pytest.fixture(autouse=True)
 async def limpiar(app):
+    app.state.reloj.momento = datetime(2027, 1, 1, 12, 0, tzinfo=UTC)
     motor = create_async_engine(URL)
     async with motor.begin() as c:
         await c.execute(text(f"TRUNCATE {', '.join(TABLAS)}"))

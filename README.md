@@ -14,10 +14,11 @@ Este repositorio es ante todo una **pieza de portafolio de arquitectura de softw
 
 | Documento | Contenido |
 |---|---|
-| [Decisiones de arquitectura (ADRs)](docs/adr/README.md) | 20 decisiones con contexto, alternativas y consecuencias; índice, hipótesis y pendientes |
+| [Decisiones de arquitectura (ADRs)](docs/adr/README.md) | 23 decisiones con contexto, alternativas y consecuencias; índice, hipótesis y pendientes |
 | [Arquitectura de negocio](docs/architecture/arquitectura-de-negocio.md) | Actores, mapa de capacidades, cadena de valor, modelo de negocio |
 | [Mapa de contextos (DDD)](docs/architecture/mapa-de-contextos.md) | Subdominios, contextos delimitados, relaciones, lenguaje ubicuo, eventos |
 | [Diagramas C4](docs/architecture/c4.md) | Contexto, contenedores, despliegue local y en AWS |
+| [Arquitectura de IA](docs/architecture/arquitectura-ia.md) | Agente con herramientas, voz, defensa contra inyección de prompts, contexto, evaluación y costos |
 
 ## Stack
 
@@ -31,6 +32,10 @@ docs/architecture/   Arquitectura de negocio, mapa de contextos, C4
 tools/seed/          Generador de datos ficticios
 seed/cartagena/      Catálogo ficticio de Cartagena (generado)
 ```
+
+## Ramas
+
+GitFlow ([ADR-0023](docs/adr/0023-estrategia-de-ramas-gitflow.md)): `main` (versiones liberadas) · `develop` (integración) · `feature/*` · `release/*` · `hotfix/*`. Todo entra por pull request.
 
 ## Datos de prueba
 

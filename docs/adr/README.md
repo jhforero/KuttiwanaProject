@@ -53,6 +53,9 @@ Para este MVP de portafolio, la validación con usuarios reales se **simula**. L
 | [0018](0018-sin-autenticacion-en-el-mvp.md) | Sin autenticación en el MVP, con la identidad aislada detrás de un puerto | Aceptada |
 | [0019](0019-datos-personales-y-voz.md) | Datos personales y voz: solo transcripciones, sin datos reales en el MVP | Aceptada |
 | [0020](0020-entornos-local-y-aws.md) | Entornos: Docker Compose en local, AWS como destino y emulación local de AWS | Aceptada |
+| [0021](0021-clean-architecture-por-modulo.md) | Clean Architecture dentro de cada módulo, con intensidad según el subdominio | Aceptada |
+| [0022](0022-arquitectura-de-ia.md) | Arquitectura de IA: contenido no confiable, prompts como código, contexto, resiliencia y costos | Aceptada |
+| [0023](0023-estrategia-de-ramas-gitflow.md) | Estrategia de ramas: GitFlow | Aceptada |
 
 ## Documentación de arquitectura
 
@@ -61,6 +64,7 @@ Para este MVP de portafolio, la validación con usuarios reales se **simula**. L
 | [Arquitectura de negocio](../architecture/arquitectura-de-negocio.md) | Actores, mapa de capacidades, cadena de valor, modelo de negocio |
 | [Mapa de contextos](../architecture/mapa-de-contextos.md) | Subdominios, contextos delimitados, relaciones, lenguaje ubicuo, glosario, eventos |
 | [Diagramas C4](../architecture/c4.md) | Contexto, contenedores, despliegue local y en AWS |
+| [Arquitectura de IA](../architecture/arquitectura-ia.md) | Vista única de todas las decisiones de IA: agente, voz, seguridad, contexto, evaluación, costos |
 
 ## Pendientes (diferidos conscientemente)
 

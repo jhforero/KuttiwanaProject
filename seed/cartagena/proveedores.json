@@ -337,6 +337,7 @@
       "motivo_suspension": "RNT vencido",
       "documentos": [
         "rnt",
+        "identificacion",
         "permiso_embarcacion"
       ],
       "cuenta_dispersion": null

@@ -71,7 +71,6 @@ Para este MVP de portafolio, la validación con usuarios reales se **simula**. L
 | Tema | Cuándo | Nota |
 |---|---|---|
 | Contratos de las herramientas del agente | Sprint 1, junto al código | Solo las 2 o 3 herramientas del primer flujo; el resto crece con el código |
-| Cargador de datos semilla (vía comandos de la API) | Sprint 1 | Generador listo: Cartagena, en `tools/seed/` |
 | Diseño conversacional del agente | Sprint 1–2 | Personalidad, conversación de ejemplo, manejo de errores |
 | Identidad y acceso | Antes de cualquier uso por terceros | Ver [ADR-0018](0018-sin-autenticacion-en-el-mvp.md) |
 | Consentimiento y retención de datos | Antes de usuarios reales | Ver [ADR-0019](0019-datos-personales-y-voz.md) |

@@ -45,3 +45,7 @@ Un LLM por sí solo **alucina**: puede inventar hoteles, precios o disponibilida
 - ✅ Patrón directamente transferible a agentes empresariales: es uno de los puntos más fuertes del portafolio.
 - ⚠️ Más latencia por turno cuando hay llamadas a herramientas. Esto es crítico en voz y se mitiga en [ADR-0006](0006-arquitectura-de-voz-en-cascada.md) y [ADR-0014](0014-observabilidad-y-evaluacion-del-agente.md).
 - ⚠️ La calidad depende de buenas descripciones de las herramientas y de evaluaciones; requiere un set de conversaciones de prueba.
+
+## Nota de implementación (2026-12-04)
+
+Al implementar el plan, `agregar_al_plan` se dividió en `agregar_alojamiento` y `agregar_actividad` (parámetros más claros para el LLM) y se agregaron `actualizar_preferencias`, `ver_plan` y `descartar_sugerencia`. Las reglas de esta decisión no cambian. La lista vigente está en [api/README.md](../../api/README.md#herramientas-del-agente) y en `GET /herramientas`.

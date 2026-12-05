@@ -49,7 +49,8 @@ PROMPT_VOZ = "voz_v1"
 MODELO_LLM = os.getenv("KUTTIWANA_AGENTE_MODELO", "claude-sonnet-5-5")
 MODELO_STT = os.getenv("KUTTIWANA_VOZ_STT", "deepgram/nova-3")
 MODELO_TTS = os.getenv("KUTTIWANA_VOZ_TTS", "cartesia/sonic-3")
-VOZ_TTS = os.getenv("KUTTIWANA_VOZ_TTS_VOZ", "")
+# Daniela (es-MX): voz latinoamericana elegida en las pruebas; la voz por defecto sonaba extranjera
+VOZ_TTS = os.getenv("KUTTIWANA_VOZ_TTS_VOZ", "5c5ad5e7-1020-476b-8b91-fdcbe9cc313c")
 IDIOMA = os.getenv("KUTTIWANA_VOZ_IDIOMA", "es")
 API_URL = os.getenv("KUTTIWANA_API_URL", "http://localhost:8000")
 VIAJERO_ID = os.getenv("KUTTIWANA_VIAJERO_ID", "viajero-demo")

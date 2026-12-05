@@ -64,3 +64,9 @@ Razones:
 ## Criterio para revisar esta decisión
 
 Si las mediciones muestran que la latencia percibida supera los 1,5 s en el percentil 50 aun con *streaming*, evaluar un modelo S2S manteniendo las herramientas y la transcripción.
+
+## Nota de implementación (2026-12-04)
+
+- **STT y TTS a través de LiveKit Inference:** en lugar de cuentas separadas con cada proveedor, la voz a texto y el texto a voz se consumen por LiveKit Inference con las credenciales del proyecto de LiveKit. Los proveedores siguen siendo intercambiables por configuración (`KUTTIWANA_VOZ_STT`, `KUTTIWANA_VOZ_TTS`). Valores iniciales: `deepgram/nova-3` y `cartesia/sonic-3` en español; se ajustarán según la calidad con acentos colombianos y nombres propios ("Barú", "Getsemaní").
+- **LLM:** Claude mediante el plugin de Anthropic de LiveKit Agents (1.8). El plugin aún usa `httpx`, así que el SDK de Anthropic queda fijado en `<2` (la 2.x exige `httpx2`).
+- **Mismo núcleo que el texto:** cliente de herramientas, prompt base y reglas de seguridad compartidas; la voz agrega un anexo de prompt (`voz_v1`).

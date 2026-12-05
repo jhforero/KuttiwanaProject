@@ -1,0 +1,64 @@
+"""Pruebas del agente de voz sin audio, sin LiveKit Cloud y sin llamar a Claude.
+
+Verifican lo que es nuestro: que las herramientas de LiveKit se construyan desde el API con
+mínimo privilegio, que se registren las cifras para la verificación y que la memoria del
+dominio se inyecte antes de cada respuesta.
+"""
+
+from __future__ import annotations
+
+import httpx
+import pytest
+from livekit.agents import llm
+from livekit.agents.llm.tool_context import get_raw_function_info
+
+from agente.herramientas import ClienteHerramientas
+from agente.voz import KuttiVoz, construir_herramientas, instrucciones
+from tests.test_agente import ApiFalsa
+
+
+@pytest.fixture
+async def cliente():
+    falsa = ApiFalsa()
+    async with httpx.AsyncClient(transport=httpx.MockTransport(falsa), base_url="http://api") as http:
+        c = ClienteHerramientas(http, "v-1")
+        await c.iniciar_sesion()
+        yield falsa, c
+
+
+async def test_herramientas_de_livekit_sin_plan_id_y_con_inyeccion(cliente):
+    falsa, c = cliente
+    vistas: set[int] = set()
+    herramientas = construir_herramientas(c, await c.definiciones(), vistas)
+
+    esquemas = {get_raw_function_info(h).raw_schema["name"]: get_raw_function_info(h).raw_schema for h in herramientas}
+    assert set(esquemas) == {"buscar_alojamiento", "cotizar_plan", "ver_plan"}
+    assert "plan_id" not in esquemas["cotizar_plan"]["parameters"]["properties"]
+
+    cotizar = next(h for h in herramientas if get_raw_function_info(h).name == "cotizar_plan")
+    salida = await cotizar(raw_arguments={"plan_id": "plan-de-otro"})
+
+    _, cuerpo, encabezados = falsa.llamadas[-1]
+    assert cuerpo["plan_id"] == "plan-mio"
+    assert encabezados["x-demo-actor"] == "viajero:v-1"
+    assert "1296000" in salida
+    assert 1_296_000 in vistas  # queda como cifra con respaldo
+
+
+async def test_antes_de_responder_se_inyecta_el_estado_del_plan(cliente):
+    _, c = cliente
+    agente = KuttiVoz(c, [], set())
+    ctx = llm.ChatContext.empty()
+    mensaje = ctx.add_message(role="user", content="¿Qué llevo en el plan?")
+
+    await agente.on_user_turn_completed(ctx, mensaje)
+
+    sistema = [m for m in ctx.items if getattr(m, "role", None) == "system"]
+    assert sistema and "Estado actual del viaje" in sistema[-1].text_content
+    assert "BORRADOR" in sistema[-1].text_content
+
+
+def test_las_instrucciones_de_voz_suman_las_reglas_de_texto_y_las_de_voz():
+    texto = instrucciones()
+    assert "No puedes confirmar, reservar ni pagar" in texto  # reglas comunes (sistema_v1)
+    assert "Estás hablando por VOZ" in texto  # anexo de voz (voz_v1)

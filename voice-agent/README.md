@@ -26,7 +26,7 @@ La primera vez, macOS pedirá permiso para usar el micrófono desde la Terminal:
 |---|---|---|
 | Voz a texto (vía LiveKit Inference) | `deepgram/nova-3`, español | `KUTTIWANA_VOZ_STT` |
 | Modelo de lenguaje | `claude-sonnet-5-5` | `KUTTIWANA_AGENTE_MODELO` |
-| Texto a voz (vía LiveKit Inference) | `cartesia/sonic-3`, español | `KUTTIWANA_VOZ_TTS`, `KUTTIWANA_VOZ_TTS_VOZ` (id de la voz) |
+| Texto a voz (vía LiveKit Inference) | `cartesia/sonic-3`, voz **Daniela** (español latinoamericano) | `KUTTIWANA_VOZ_TTS`, `KUTTIWANA_VOZ_TTS_VOZ` (id de la voz) |
 | Idioma | `es` | `KUTTIWANA_VOZ_IDIOMA` |
 
 La voz a texto y el texto a voz pasan por **LiveKit Inference**, así que no necesitan cuentas aparte: usan las credenciales de LiveKit. El modelo de lenguaje es Claude con tu llave de Anthropic.

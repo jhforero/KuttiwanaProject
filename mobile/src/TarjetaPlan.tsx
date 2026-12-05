@@ -1,0 +1,100 @@
+/**
+ * Tarjeta del plan: la "pantalla" de ADR-0007. La voz (o el chat) resume; aquí se ve el detalle
+ * y aquí, y solo aquí, el viajero confirma.
+ */
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { Plan, pesos } from './api';
+import { colores } from './tema';
+
+type Props = {
+  plan: Plan | null;
+  confirmando: boolean;
+  onConfirmar: () => void;
+};
+
+function cuando(desde: string, hasta: string | null, hora: string): string {
+  const f = (iso: string) => iso.slice(8, 10) + '/' + iso.slice(5, 7);
+  return hasta ? `${f(desde)} → ${f(hasta)}` : `${f(desde)} · ${hora}`;
+}
+
+export function TarjetaPlan({ plan, confirmando, onConfirmar }: Props) {
+  if (!plan || plan.items.length === 0) {
+    return (
+      <View style={estilos.tarjeta}>
+        <Text style={estilos.titulo}>Tu plan</Text>
+        <Text style={estilos.vacio}>Aquí verás tu viaje mientras lo armas con Kutti.</Text>
+      </View>
+    );
+  }
+
+  const c = plan.cotizacion;
+  const confirmado = plan.estado === 'CONFIRMADO';
+  const puedeConfirmar = !confirmado && !!c?.vigente;
+
+  return (
+    <View style={estilos.tarjeta}>
+      <Text style={estilos.titulo}>{confirmado ? '✓ Plan confirmado' : 'Tu plan'}</Text>
+      {plan.items.map((i) => (
+        <View key={i.item_id} style={estilos.item}>
+          <Text style={estilos.icono}>{i.esencial ? '🏠' : '⛵'}</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={estilos.nombre} numberOfLines={1}>{i.nombre}</Text>
+            <Text style={estilos.detalle}>
+              {cuando(i.desde, i.hasta, i.hora)} · {i.personas} {i.personas === 1 ? 'persona' : 'personas'}
+            </Text>
+          </View>
+        </View>
+      ))}
+
+      {c ? (
+        <View style={estilos.totales}>
+          <Text style={estilos.detalle}>
+            {pesos(c.subtotal_cop)} + tarifa de servicio {pesos(c.tarifa_servicio_cop)}
+          </Text>
+          <Text style={estilos.total}>Total {pesos(c.total_cop)}</Text>
+          {!c.vigente && !confirmado && (
+            <Text style={estilos.aviso}>La cotización venció. Pídele a Kutti que cotice de nuevo.</Text>
+          )}
+        </View>
+      ) : (
+        <Text style={estilos.aviso}>Sin cotizar todavía. Pídele a Kutti el total.</Text>
+      )}
+
+      {!confirmado && (
+        <Pressable
+          accessibilityRole="button"
+          disabled={!puedeConfirmar || confirmando}
+          onPress={onConfirmar}
+          style={[estilos.boton, (!puedeConfirmar || confirmando) && estilos.botonInactivo]}
+        >
+          {confirmando ? <ActivityIndicator color="#fff" /> : <Text style={estilos.textoBoton}>Confirmar plan</Text>}
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+const estilos = StyleSheet.create({
+  tarjeta: {
+    margin: 12,
+    padding: 14,
+    borderRadius: 16,
+    backgroundColor: colores.tarjeta,
+    borderWidth: 1,
+    borderColor: colores.borde,
+    gap: 8,
+  },
+  titulo: { fontSize: 16, fontWeight: '700', color: colores.texto },
+  vacio: { color: colores.suave },
+  item: { flexDirection: 'row', gap: 10, alignItems: 'center' },
+  icono: { fontSize: 20 },
+  nombre: { fontWeight: '600', color: colores.texto },
+  detalle: { color: colores.suave, fontSize: 13 },
+  totales: { marginTop: 4, gap: 2 },
+  total: { fontSize: 18, fontWeight: '800', color: colores.texto },
+  aviso: { color: colores.aviso, fontSize: 13 },
+  boton: { marginTop: 6, backgroundColor: colores.primario, borderRadius: 12, paddingVertical: 12, alignItems: 'center' },
+  botonInactivo: { opacity: 0.4 },
+  textoBoton: { color: '#fff', fontWeight: '700', fontSize: 16 },
+});

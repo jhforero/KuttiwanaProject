@@ -42,6 +42,14 @@ La voz a texto y el texto a voz pasan por **LiveKit Inference**, así que no nec
 - **Verificación de cifras:** se registran los números de cada resultado de herramienta y se marcan las cifras que Kutti diga sin respaldo.
 - **Límite de herramientas por turno:** `max_tool_steps` (8).
 
+## Servidor HTTP del agente (para la app)
+
+```bash
+uv run kuttiwana-agente-http     # escucha en 0.0.0.0:8001
+```
+
+La app del viajero conversa con Kutti a través de este servidor: la llave de Claude se queda en la Mac y nunca viaja al teléfono. Expone `POST /conversaciones`, `POST /conversaciones/{id}/mensajes` y `DELETE /conversaciones/{id}`, con las conversaciones en memoria (MVP de un usuario, máximo 20, expiran tras 2 horas de inactividad).
+
 ## Conversar con Kutti por texto
 
 1. El API debe estar corriendo, con Cartagena cargada:

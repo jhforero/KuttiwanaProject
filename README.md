@@ -27,6 +27,8 @@ python3 tools/seed/cargar_catalogo.py # carga los datos ficticios de Cartagena
 
 Para conversar con el agente necesitas una llave de Anthropic en un archivo `.env` en la raíz (`ANTHROPIC_API_KEY=sk-ant-...`) y luego `cd voice-agent && uv sync && uv run kuttiwana-chat`. Detalles en [voice-agent/README.md](voice-agent/README.md).
 
+Para usar Kutti **desde tu celular** (Expo Go + QR), sigue [mobile/README.md](mobile/README.md).
+
 Para correr las pruebas, instala [uv](https://docs.astral.sh/uv/) (`brew install uv`) y luego `cd api && uv sync && uv run pytest`. Más detalles en [api/README.md](api/README.md).
 
 ## Documentación
@@ -47,7 +49,8 @@ React Native (Expo) · React · Python (FastAPI) · LiveKit Agents · PostgreSQL
 
 ```
 api/                 API en Python (FastAPI): Proveedores, Catálogo, Planificación, herramientas del agente
-voice-agent/         Agente conversacional (Claude + herramientas) por texto y por voz (LiveKit)
+voice-agent/         Agente conversacional (Claude + herramientas) por texto y por voz (LiveKit) y su servidor HTTP
+mobile/              App del viajero (React Native · Expo): chat con Kutti, tarjeta del plan y Confirmar
 docs/adr/            Decisiones de arquitectura
 docs/architecture/   Arquitectura de negocio, mapa de contextos, C4
 tools/seed/          Generador y cargador de datos ficticios

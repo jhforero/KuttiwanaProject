@@ -1,0 +1,147 @@
+"""Servidor HTTP del agente: la app del viajero conversa con Kutti a través de él.
+
+Decisión de seguridad: la llave de Anthropic NUNCA va dentro de la app (cualquiera podría
+extraerla del teléfono). La app le habla a este servidor y este servidor usa el mismo núcleo
+del agente (mismas herramientas, mismo mínimo privilegio, mismos límites, ADR-0022).
+
+Las conversaciones viven en memoria: es un MVP de un solo usuario (ADR-0018).
+
+Uso (desde voice-agent/):
+    uv run kuttiwana-agente-http          # escucha en 0.0.0.0:8001 para que el teléfono llegue
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import time
+import uuid
+from collections.abc import AsyncIterator, Callable
+from dataclasses import dataclass, field
+
+import httpx
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
+
+from agente.cli import BIENVENIDA
+from agente.config import ajustes
+from agente.herramientas import ClienteHerramientas
+from agente.modelo import ModeloClaude, ModeloDeLenguaje
+from agente.nucleo import Agente
+
+MAX_CONVERSACIONES = 20
+INACTIVIDAD_MAXIMA_S = 2 * 60 * 60
+
+
+@dataclass
+class Conversacion:
+    id: str
+    viajero_id: str
+    agente: Agente
+    herramientas: ClienteHerramientas
+    candado: asyncio.Lock = field(default_factory=asyncio.Lock)
+    ultima_actividad: float = field(default_factory=time.monotonic)
+
+
+class NuevaConversacion(BaseModel):
+    viajero_id: str = Field(pattern=r"^[a-z0-9-]{3,40}$", description="Identificador del viajero (MVP sin login)")
+
+
+class ConversacionCreada(BaseModel):
+    conversacion_id: str
+    plan_id: str
+    saludo: str
+
+
+class Mensaje(BaseModel):
+    texto: str = Field(min_length=1, max_length=2000)
+
+
+class RespuestaKutti(BaseModel):
+    respuesta: str
+    plan_id: str
+    herramientas: list[str]
+    duracion_ms: int
+
+
+def crear_app(
+    fabrica_modelo: Callable[[], ModeloDeLenguaje] | None = None,
+    transporte_api: httpx.AsyncBaseTransport | None = None,
+) -> FastAPI:
+    a = ajustes()
+
+    def modelo_por_defecto() -> ModeloDeLenguaje:
+        return ModeloClaude(a.anthropic_api_key, a.modelo, a.max_tokens_respuesta)
+
+    fabrica = fabrica_modelo or modelo_por_defecto
+    conversaciones: dict[str, Conversacion] = {}
+
+    @contextlib.asynccontextmanager
+    async def ciclo(app: FastAPI) -> AsyncIterator[None]:
+        app.state.http = httpx.AsyncClient(base_url=a.api_url, timeout=30, transport=transporte_api)
+        yield
+        await app.state.http.aclose()
+
+    app = FastAPI(title="Kuttiwana · Servidor del agente", version="0.4.0-dev", lifespan=ciclo)
+
+    def _purgar() -> None:
+        ahora = time.monotonic()
+        for cid in [c.id for c in conversaciones.values() if ahora - c.ultima_actividad > INACTIVIDAD_MAXIMA_S]:
+            conversaciones.pop(cid, None)
+
+    @app.get("/salud")
+    async def salud() -> dict[str, str]:
+        return {"estado": "ok", "modelo": a.modelo}
+
+    @app.post("/conversaciones", status_code=201, response_model=ConversacionCreada)
+    async def crear(e: NuevaConversacion) -> ConversacionCreada:
+        _purgar()
+        if len(conversaciones) >= MAX_CONVERSACIONES:
+            raise HTTPException(429, "Hay demasiadas conversaciones abiertas; intenta más tarde")
+        try:
+            modelo = fabrica()
+        except RuntimeError as err:  # falta la llave de Anthropic
+            raise HTTPException(503, str(err)) from err
+        herramientas = ClienteHerramientas(app.state.http, e.viajero_id)
+        agente = Agente(
+            modelo, herramientas,
+            max_herramientas_por_turno=a.max_herramientas_por_turno,
+            turnos_en_contexto=a.turnos_en_contexto,
+            max_turnos=a.max_turnos,
+        )
+        try:
+            plan_id = await agente.iniciar()
+        except httpx.HTTPError as err:
+            raise HTTPException(503, f"No se pudo contactar el API de Kuttiwana en {a.api_url}") from err
+        c = Conversacion(f"conv-{uuid.uuid4().hex[:12]}", e.viajero_id, agente, herramientas)
+        conversaciones[c.id] = c
+        return ConversacionCreada(conversacion_id=c.id, plan_id=plan_id, saludo=BIENVENIDA)
+
+    @app.post("/conversaciones/{conversacion_id}/mensajes", response_model=RespuestaKutti)
+    async def mensaje(conversacion_id: str, m: Mensaje) -> RespuestaKutti:
+        c = conversaciones.get(conversacion_id)
+        if c is None:
+            raise HTTPException(404, "La conversación no existe o expiró; empieza una nueva")
+        async with c.candado:  # un turno a la vez por conversación
+            r = await c.agente.turno(m.texto.strip())
+            c.ultima_actividad = time.monotonic()
+        return RespuestaKutti(
+            respuesta=r.texto, plan_id=c.herramientas.plan_id or "",
+            herramientas=r.traza.herramientas, duracion_ms=r.traza.duracion_ms,
+        )
+
+    @app.delete("/conversaciones/{conversacion_id}", status_code=204)
+    async def cerrar(conversacion_id: str) -> None:
+        conversaciones.pop(conversacion_id, None)
+
+    return app
+
+
+def main() -> None:
+    import uvicorn
+
+    uvicorn.run(crear_app(), host="0.0.0.0", port=8001)  # noqa: S104 - el teléfono debe alcanzarlo en la red local
+
+
+if __name__ == "__main__":
+    main()

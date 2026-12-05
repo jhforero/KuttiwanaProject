@@ -50,3 +50,9 @@ apps/
 ## Lección registrada
 
 El ADR-0004 optimizó la **velocidad de desarrollo** cuando la propuesta de valor exigía optimizar la **calidad de la experiencia de voz**. Las decisiones de cliente deben evaluarse primero contra el canal principal de la propuesta de valor.
+
+## Nota de implementación (2026-12-04)
+
+- **Expo SDK 58**, en dos pasos. **Paso 1:** chat de texto, tarjeta del plan y botón Confirmar, corriendo en **Expo Go** (sin compilar, con QR en iPhone y Android). **Paso 2:** voz con LiveKit en una *development build* (WebRTC no está en Expo Go); Android primero, porque instalar en iPhone exige firma de Apple.
+- **Servidor HTTP del agente** (`voice-agent`, puerto 8001): la app no habla con Claude directamente. La llave de Anthropic se queda en el servidor; la app solo conversa con Kutti y, para confirmar, llama al API.
+- Cliente HTTP escrito a mano con tipos; la generación desde OpenAPI queda pendiente para cuando la app crezca.

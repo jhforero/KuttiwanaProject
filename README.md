@@ -9,7 +9,7 @@ Este repositorio es ante todo una **pieza de portafolio de arquitectura de softw
 ## Estado
 
 - **v0.1.0 · Sprint 0 (arquitectura):** cerrado.
-- **Sprint 1 (walking skeleton), en curso:** API con Proveedores, Catálogo (CQRS) y Planificación: el agente ya puede buscar, armar el plan, cotizarlo y sugerir extras, y el viajero confirmarlo. **Kutti conversa por texto y por voz** (Claude + LiveKit).
+- **v0.2.0 y v0.3.0 · Sprint 1 (walking skeleton):** API con Proveedores, Catálogo (CQRS) y Planificación: el agente ya puede buscar, armar el plan, cotizarlo y sugerir extras, y el viajero confirmarlo. **Kutti conversa por texto y por voz** (Claude + LiveKit).
 
 ## Cómo correrlo en tu Mac
 

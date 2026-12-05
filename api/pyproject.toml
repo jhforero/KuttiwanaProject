@@ -1,6 +1,6 @@
 [project]
 name = "kuttiwana-api"
-version = "0.2.0"
+version = "0.3.0"
 description = "API de Kuttiwana: monolito modular (ADR-0003, ADR-0016)"
 requires-python = ">=3.12"
 dependencies = [

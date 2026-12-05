@@ -55,7 +55,7 @@ def crear_app(
 
     app = FastAPI(
         title="Kuttiwana API",
-        version="0.2.0",
+        version="0.3.0",
         description="Monolito modular: Proveedores, Catálogo, Planificación y herramientas del agente.",
         lifespan=ciclo_de_vida,
     )

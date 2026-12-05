@@ -2,6 +2,24 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versionado semántico](https://semver.org/lang/es/).
 
+## [0.3.0] · Sprint 1 (parte 2): Kutti con voz · 2026-12-04
+
+Kutti ya habla: el mismo agente, con las mismas herramientas y reglas de seguridad, ahora conversa por voz en español.
+
+### Agregado
+- **Agente de voz** (`kuttiwana-voz`) con LiveKit Agents: detección de voz (Silero), detección de fin de turno multilingüe, voz a texto y texto a voz en español vía LiveKit Inference, y Claude como modelo (ADR-0006).
+- Herramientas de voz construidas desde el API con el mismo cliente de mínimo privilegio que el chat de texto (ADR-0022).
+- Estado del plan inyectado antes de cada respuesta (la memoria vive en el dominio).
+- Anexo de prompt para voz (`voz_v1`): frases cortas, sin símbolos y cifras dichas en palabras.
+- Voz por defecto **Daniela** (español latinoamericano), elegida en pruebas reales.
+
+### Cambiado
+- Python 3.13 fijado para el API y el agente (`.python-version`): `onnxruntime` aún no tiene versión para Python 3.15.
+- SDK de Anthropic fijado en `<2` por compatibilidad con el plugin de LiveKit.
+
+### Pruebas
+- 15 pruebas del agente (texto y voz) con modelo simulado, sin audio ni red.
+
 ## [0.2.0] · Sprint 1 (parte 1): API y agente por texto · 2026-12-04
 
 Primer incremento que funciona de punta a punta: un viajero conversa con Kutti, que arma, cotiza y amplía el plan; el viajero lo confirma.
@@ -26,5 +44,6 @@ Primer incremento que funciona de punta a punta: un viajero conversa con Kutti, 
 - 23 ADRs, arquitectura de negocio, mapa de contextos (DDD), diagramas C4 y arquitectura de IA.
 - Generador de datos ficticios de Cartagena.
 
+[0.3.0]: https://github.com/jhforero/KuttiwanaProject/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/jhforero/KuttiwanaProject/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/jhforero/KuttiwanaProject/releases/tag/v0.1.0

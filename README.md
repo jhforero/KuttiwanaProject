@@ -50,7 +50,7 @@ React Native (Expo) · React · Python (FastAPI) · LiveKit Agents · PostgreSQL
 ```
 api/                 API en Python (FastAPI): Proveedores, Catálogo, Planificación, herramientas del agente
 voice-agent/         Agente conversacional (Claude + herramientas) por texto y por voz (LiveKit) y su servidor HTTP
-mobile/              App del viajero (React Native · Expo): chat con Kutti, tarjeta del plan y Confirmar
+mobile/              App del viajero (React Native · Expo): Kutti por texto y voz, tarjeta del plan y Confirmar
 docs/adr/            Decisiones de arquitectura
 docs/architecture/   Arquitectura de negocio, mapa de contextos, C4
 tools/seed/          Generador y cargador de datos ficticios

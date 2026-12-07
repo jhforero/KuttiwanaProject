@@ -1,6 +1,7 @@
 /**
- * Kuttiwana · app del viajero (paso 1: chat de texto con Kutti, plan y confirmación).
- * La voz llega en el paso 2, con una development build (LiveKit necesita WebRTC, que Expo Go no trae).
+ * Kuttiwana · app del viajero: Kutti por texto y por voz, la tarjeta del plan y la confirmación.
+ * La voz solo funciona en la development build (LiveKit necesita WebRTC, que Expo Go no trae);
+ * en Expo Go la app sigue funcionando por texto.
  */
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -20,6 +21,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { agente, kuttiwana, Plan } from './src/api';
 import { configuracionFaltante } from './src/config';
 import { TarjetaPlan } from './src/TarjetaPlan';
+import { EstadoKutti, LlamadaVoz, llamarAKutti, vozDisponible } from './src/voz';
 import { colores } from './src/tema';
 
 type Mensaje = { id: string; de: 'kutti' | 'viajero' | 'sistema'; texto: string };
@@ -35,7 +37,11 @@ function Conversacion() {
   const [texto, setTexto] = useState('');
   const [pensando, setPensando] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
+  const [llamada, setLlamada] = useState<LlamadaVoz | null>(null);
+  const [estadoKutti, setEstadoKutti] = useState<EstadoKutti>('desconectado');
+  const [silenciado, setSilenciado] = useState(false);
   const lista = useRef<FlatList<Mensaje>>(null);
+  const planIdActual = useRef<string | null>(null);
 
   const agregar = (m: Mensaje) => setMensajes((ms) => [...ms, m]);
 
@@ -55,6 +61,7 @@ function Conversacion() {
       const c = await agente.iniciar();
       setConversacionId(c.conversacion_id);
       setPlanId(c.plan_id);
+      planIdActual.current = c.plan_id;
       agregar(nuevo('kutti', c.saludo));
       await refrescarPlan(c.plan_id);
     } catch (e) {
@@ -83,6 +90,36 @@ function Conversacion() {
     } finally {
       setPensando(false);
     }
+  };
+
+  const hablar = async () => {
+    if (!conversacionId || llamada) return;
+    if (!vozDisponible) {
+      return agregar(nuevo('sistema', 'La voz funciona en la app compilada (development build). En Expo Go puedes escribirle a Kutti.'));
+    }
+    try {
+      const acceso = await agente.voz(conversacionId);
+      const l = await llamarAKutti(acceso, {
+        alCambiarElPlan: () => planIdActual.current && refrescarPlan(planIdActual.current),
+        alCambiarEstado: setEstadoKutti,
+        alTranscribir: (de, t) => agregar(nuevo(de, t)),
+        alTerminar: () => {
+          setLlamada(null);
+          setSilenciado(false);
+          if (planIdActual.current) refrescarPlan(planIdActual.current);
+        },
+      });
+      setLlamada(l);
+    } catch (e) {
+      setEstadoKutti('desconectado');
+      agregar(nuevo('sistema', (e as Error).message));
+    }
+  };
+
+  const alternarSilencio = async () => {
+    if (!llamada) return;
+    await llamada.silenciar(!silenciado);
+    setSilenciado(!silenciado);
   };
 
   const confirmar = async () => {
@@ -128,9 +165,35 @@ function Conversacion() {
           )}
         />
 
+        {llamada && (
+          <View style={estilos.llamada}>
+            <Text style={estilos.textoLlamada}>
+              🎙 Kutti está {estadoKutti === 'desconectado' ? 'conectando' : estadoKutti}
+              {silenciado ? ' · micrófono silenciado' : ''}
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Pressable accessibilityRole="button" onPress={alternarSilencio} style={estilos.botonLlamada}>
+                <Text style={estilos.textoBotonLlamada}>{silenciado ? 'Activar mic' : 'Silenciar'}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" onPress={() => llamada.colgar()} style={[estilos.botonLlamada, estilos.colgar]}>
+                <Text style={[estilos.textoBotonLlamada, { color: '#fff' }]}>Colgar</Text>
+              </Pressable>
+            </View>
+          </View>
+        )}
+
         <TarjetaPlan plan={plan} confirmando={confirmando} onConfirmar={confirmar} />
 
         <View style={estilos.barra}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Hablar con Kutti"
+            onPress={hablar}
+            disabled={!conversacionId || !!llamada}
+            style={[estilos.microfono, (!conversacionId || !!llamada) && { opacity: 0.4 }]}
+          >
+            <Text style={{ fontSize: 20 }}>🎙</Text>
+          </Pressable>
           <TextInput
             style={estilos.entrada}
             value={texto}
@@ -195,4 +258,25 @@ const estilos = StyleSheet.create({
   },
   enviar: { backgroundColor: colores.primario, borderRadius: 12, paddingHorizontal: 16, justifyContent: 'center' },
   textoEnviar: { color: '#fff', fontWeight: '700' },
+  microfono: {
+    width: 44,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: colores.borde,
+  },
+  llamada: {
+    marginHorizontal: 12,
+    marginTop: 8,
+    padding: 12,
+    borderRadius: 14,
+    backgroundColor: '#E0F2F1',
+    gap: 8,
+  },
+  textoLlamada: { color: colores.texto, fontWeight: '600' },
+  botonLlamada: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, backgroundColor: '#fff' },
+  colgar: { backgroundColor: colores.error },
+  textoBotonLlamada: { fontWeight: '700', color: colores.texto },
 });

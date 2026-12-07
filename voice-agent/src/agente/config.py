@@ -25,6 +25,12 @@ class Ajustes(BaseSettings):
     api_url: str = Field(default="http://localhost:8000", alias="KUTTIWANA_API_URL")
     viajero_id: str = Field(default="viajero-demo", alias="KUTTIWANA_VIAJERO_ID")
 
+    # LiveKit (voz en la app): el servidor emite tokens temporales; las llaves no salen de la Mac
+    livekit_url: str = Field(default="", alias="LIVEKIT_URL")
+    livekit_api_key: str = Field(default="", alias="LIVEKIT_API_KEY")
+    livekit_api_secret: str = Field(default="", alias="LIVEKIT_API_SECRET")
+    nombre_agente_voz: str = Field(default="kutti", alias="KUTTIWANA_AGENTE_VOZ_NOMBRE")
+
     # Límites de costo y de seguridad por sesión (ADR-0022)
     max_turnos: int = Field(default=40, alias="KUTTIWANA_AGENTE_MAX_TURNOS")
     max_herramientas_por_turno: int = Field(default=8, alias="KUTTIWANA_AGENTE_MAX_HERRAMIENTAS")

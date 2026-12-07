@@ -28,6 +28,7 @@ from agente.config import ajustes
 from agente.herramientas import ClienteHerramientas
 from agente.modelo import ModeloClaude, ModeloDeLenguaje
 from agente.nucleo import Agente
+from agente.tokens import emitir_token
 
 MAX_CONVERSACIONES = 20
 INACTIVIDAD_MAXIMA_S = 2 * 60 * 60
@@ -55,6 +56,13 @@ class ConversacionCreada(BaseModel):
 
 class Mensaje(BaseModel):
     texto: str = Field(min_length=1, max_length=2000)
+
+
+class AccesoVozSalida(BaseModel):
+    url: str
+    token: str
+    sala: str
+    identidad: str
 
 
 class RespuestaKutti(BaseModel):
@@ -129,6 +137,23 @@ def crear_app(
             respuesta=r.texto, plan_id=c.herramientas.plan_id or "",
             herramientas=r.traza.herramientas, duracion_ms=r.traza.duracion_ms,
         )
+
+    @app.post("/conversaciones/{conversacion_id}/voz", response_model=AccesoVozSalida)
+    async def voz(conversacion_id: str) -> AccesoVozSalida:
+        """Token temporal de LiveKit para hablar con Kutti sobre el plan de ESTA conversación."""
+        c = conversaciones.get(conversacion_id)
+        if c is None:
+            raise HTTPException(404, "La conversación no existe o expiró; empieza una nueva")
+        try:
+            acceso = emitir_token(
+                url=a.livekit_url, api_key=a.livekit_api_key, api_secret=a.livekit_api_secret,
+                nombre_agente=a.nombre_agente_voz, viajero_id=c.viajero_id,
+                plan_id=c.herramientas.plan_id or "", conversacion_id=c.id,
+            )
+        except RuntimeError as err:
+            raise HTTPException(503, str(err)) from err
+        c.ultima_actividad = time.monotonic()
+        return AccesoVozSalida(**acceso.__dict__)
 
     @app.delete("/conversaciones/{conversacion_id}", status_code=204)
     async def cerrar(conversacion_id: str) -> None:

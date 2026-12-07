@@ -38,6 +38,7 @@ export type Plan = {
 };
 
 export type Conversacion = { conversacion_id: string; plan_id: string; saludo: string };
+export type AccesoVoz = { url: string; token: string; sala: string; identidad: string };
 export type RespuestaKutti = { respuesta: string; plan_id: string; herramientas: string[]; duracion_ms: number };
 
 class ErrorDeServicio extends Error {}
@@ -71,6 +72,9 @@ export const agente = {
       method: 'POST',
       body: JSON.stringify({ texto }),
     }),
+  /** Token temporal de LiveKit para hablar con Kutti sobre el plan de esta conversación. */
+  voz: (conversacionId: string) =>
+    pedir<AccesoVoz>(`${AGENTE_URL}/conversaciones/${conversacionId}/voz`, { method: 'POST' }),
 };
 
 export const kuttiwana = {

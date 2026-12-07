@@ -62,3 +62,27 @@ def test_las_instrucciones_de_voz_suman_las_reglas_de_texto_y_las_de_voz():
     texto = instrucciones()
     assert "No puedes confirmar, reservar ni pagar" in texto  # reglas comunes (sistema_v1)
     assert "Estás hablando por VOZ" in texto  # anexo de voz (voz_v1)
+
+
+async def test_las_herramientas_que_cambian_el_plan_avisan_a_la_app(cliente):
+    _, c = cliente
+    avisos: list[str] = []
+
+    async def avisar(nombre: str) -> None:
+        avisos.append(nombre)
+
+    herramientas = {
+        get_raw_function_info(h).name: h
+        for h in construir_herramientas(c, await c.definiciones(), set(), avisar)
+    }
+    await herramientas["buscar_alojamiento"](raw_arguments={"llegada": "2027-02-02", "salida": "2027-02-05"})
+    await herramientas["cotizar_plan"](raw_arguments={})
+    assert avisos == ["cotizar_plan"]  # buscar no cambia el plan; cotizar sí
+
+
+def test_el_despacho_de_la_app_trae_viajero_y_plan():
+    from agente.voz import VIAJERO_ID, datos_del_despacho
+
+    assert datos_del_despacho('{"viajero_id": "app-jean", "plan_id": "plan-1"}') == ("app-jean", "plan-1")
+    assert datos_del_despacho("") == (VIAJERO_ID, None)  # modo console: plan nuevo
+    assert datos_del_despacho("no es json") == (VIAJERO_ID, None)

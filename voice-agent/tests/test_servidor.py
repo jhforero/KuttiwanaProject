@@ -60,3 +60,48 @@ async def test_sin_llave_de_anthropic_responde_503():
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://agente") as c:
             r = await c.post("/conversaciones", json={"viajero_id": "app-jean"})
     assert r.status_code == 503 and "ANTHROPIC_API_KEY" in r.json()["detail"]
+
+
+async def test_token_de_voz_para_el_plan_de_la_conversacion(monkeypatch):
+    import jwt as _jwt  # PyJWT viene con livekit-api
+
+    from agente.config import ajustes
+
+    monkeypatch.setattr(ajustes(), "livekit_url", "wss://kuttiwana.livekit.cloud")
+    monkeypatch.setattr(ajustes(), "livekit_api_key", "APIprueba")
+    monkeypatch.setattr(ajustes(), "livekit_api_secret", "secreto-de-prueba-con-longitud-suficiente-123")
+    _, c, ciclo = await _cliente([])
+    try:
+        conv = (await c.post("/conversaciones", json={"viajero_id": "app-jean"})).json()
+        r = await c.post(f"/conversaciones/{conv['conversacion_id']}/voz")
+        assert r.status_code == 200, r.text
+        acceso = r.json()
+        assert acceso["url"] == "wss://kuttiwana.livekit.cloud"
+        assert acceso["identidad"] == "viajero-app-jean"
+
+        claims = _jwt.decode(acceso["token"], "secreto-de-prueba-con-longitud-suficiente-123", algorithms=["HS256"])
+        assert claims["iss"] == "APIprueba"
+        assert claims["video"]["room"] == acceso["sala"] and claims["video"]["roomJoin"] is True
+        assert claims["exp"] - claims["nbf"] <= 10 * 60  # vence en minutos
+        [despacho] = claims["roomConfig"]["agents"]
+        assert despacho["agentName"] == "kutti"
+        assert '"plan_id": "plan-mio"' in despacho["metadata"]  # la voz usa el plan del chat
+
+        assert (await c.post("/conversaciones/conv-nada/voz")).status_code == 404
+    finally:
+        await c.aclose()
+        await ciclo.__aexit__(None, None, None)
+
+
+async def test_sin_credenciales_de_livekit_la_voz_responde_503(monkeypatch):
+    from agente.config import ajustes
+
+    monkeypatch.setattr(ajustes(), "livekit_url", "")
+    _, c, ciclo = await _cliente([])
+    try:
+        conv = (await c.post("/conversaciones", json={"viajero_id": "app-jean"})).json()
+        r = await c.post(f"/conversaciones/{conv['conversacion_id']}/voz")
+        assert r.status_code == 503 and "LIVEKIT" in r.json()["detail"]
+    finally:
+        await c.aclose()
+        await ciclo.__aexit__(None, None, None)

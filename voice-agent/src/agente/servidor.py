@@ -14,8 +14,10 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import logging
 import time
 import uuid
+from collections import Counter
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass, field
 
@@ -29,6 +31,19 @@ from agente.herramientas import ClienteHerramientas
 from agente.modelo import ModeloClaude, ModeloDeLenguaje
 from agente.nucleo import Agente
 from agente.tokens import emitir_token
+
+log = logging.getLogger("kuttiwana.agente.http")
+
+# Destinos que la app puede abrir con Kutti. Solo Cartagena tiene catálogo en el MVP; el resto se
+# muestran como "Próximamente" y solo registran interés. Lista cerrada: el texto llega al prompt.
+DESTINOS_ACTIVOS = {"cartagena": "Cartagena"}
+DESTINOS_PROXIMOS = {"santa-marta": "Santa Marta", "eje-cafetero": "Eje Cafetero", "san-andres": "San Andrés"}
+
+
+def saludo_para(destino: str | None) -> str:
+    if destino:
+        return f"¡Hola! Soy Kutti, tu asesor de viajes. Armemos tu viaje a {destino}: ¿cuándo llegas y cuántos viajan?"
+    return BIENVENIDA
 
 MAX_CONVERSACIONES = 20
 INACTIVIDAD_MAXIMA_S = 2 * 60 * 60
@@ -46,6 +61,12 @@ class Conversacion:
 
 class NuevaConversacion(BaseModel):
     viajero_id: str = Field(pattern=r"^[a-z0-9-]{3,40}$", description="Identificador del viajero (MVP sin login)")
+    destino: str | None = Field(default=None, description="Destino elegido en el inicio de la app, p. ej. 'cartagena'")
+
+
+class InteresEnDestino(BaseModel):
+    viajero_id: str = Field(pattern=r"^[a-z0-9-]{3,40}$")
+    destino: str = Field(pattern=r"^[a-z0-9-]{3,40}$")
 
 
 class ConversacionCreada(BaseModel):
@@ -83,6 +104,8 @@ def crear_app(
 
     fabrica = fabrica_modelo or modelo_por_defecto
     conversaciones: dict[str, Conversacion] = {}
+    # Interés en destinos que aún no están (validar demanda antes de abrirlos). En memoria por ahora.
+    interes: Counter[str] = Counter()
 
     @contextlib.asynccontextmanager
     async def ciclo(app: FastAPI) -> AsyncIterator[None]:
@@ -110,6 +133,11 @@ def crear_app(
             modelo = fabrica()
         except RuntimeError as err:  # falta la llave de Anthropic
             raise HTTPException(503, str(err)) from err
+        destino = None
+        if e.destino is not None:
+            destino = DESTINOS_ACTIVOS.get(e.destino)
+            if destino is None:
+                raise HTTPException(422, f"El destino '{e.destino}' todavía no está disponible")
         herramientas = ClienteHerramientas(app.state.http, e.viajero_id)
         agente = Agente(
             modelo, herramientas,
@@ -121,9 +149,27 @@ def crear_app(
             plan_id = await agente.iniciar()
         except httpx.HTTPError as err:
             raise HTTPException(503, f"No se pudo contactar el API de Kuttiwana en {a.api_url}") from err
+        if destino:
+            # El destino elegido en la pantalla queda en las preferencias del plan: Kutti lo ve en su contexto
+            r = await herramientas.ejecutar("actualizar_preferencias", {"destino": destino})
+            if r.es_error:
+                log.warning("No se pudo guardar el destino %s: %s", destino, r.contenido)
         c = Conversacion(f"conv-{uuid.uuid4().hex[:12]}", e.viajero_id, agente, herramientas)
         conversaciones[c.id] = c
-        return ConversacionCreada(conversacion_id=c.id, plan_id=plan_id, saludo=BIENVENIDA)
+        return ConversacionCreada(conversacion_id=c.id, plan_id=plan_id, saludo=saludo_para(destino))
+
+    @app.post("/interes-destinos", status_code=202)
+    async def registrar_interes(e: InteresEnDestino) -> dict[str, int]:
+        """Un viajero tocó un destino "Próximamente". Sirve para decidir qué destino abrir después."""
+        if e.destino not in DESTINOS_PROXIMOS:
+            raise HTTPException(422, "Destino desconocido")
+        interes[e.destino] += 1
+        log.info("interes_destino destino=%s viajero=%s", e.destino, e.viajero_id)
+        return {e.destino: interes[e.destino]}
+
+    @app.get("/interes-destinos")
+    async def ver_interes() -> dict[str, int]:
+        return {d: interes[d] for d in DESTINOS_PROXIMOS}
 
     @app.post("/conversaciones/{conversacion_id}/mensajes", response_model=RespuestaKutti)
     async def mensaje(conversacion_id: str, m: Mensaje) -> RespuestaKutti:

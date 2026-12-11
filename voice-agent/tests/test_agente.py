@@ -48,6 +48,8 @@ class ApiFalsa:
         if ruta == "/herramientas/buscar_alojamiento":
             return httpx.Response(200, json={"total": 1, "opciones": [{"servicio_id": "srv-1",
                                                                        "precio_referencia_noche_cop": 300000}]})
+        if ruta == "/herramientas/actualizar_preferencias":
+            return httpx.Response(200, json={"plan_id": "plan-mio", "preferencias": cuerpo})
         if ruta == "/herramientas/cotizar_plan":
             if cuerpo.get("plan_id") != "plan-mio":
                 return httpx.Response(403, json={"error": "AccesoDenegado"})

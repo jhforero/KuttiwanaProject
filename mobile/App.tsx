@@ -95,7 +95,12 @@ function Conversacion() {
   const hablar = async () => {
     if (!conversacionId || llamada) return;
     if (!vozDisponible) {
-      return agregar(nuevo('sistema', 'La voz funciona en la app compilada (development build). En Expo Go puedes escribirle a Kutti.'));
+      return agregar(
+        nuevo(
+          'sistema',
+          'La voz funciona en la app Kuttiwana compilada con EAS, no en Expo Go. Aquí puedes escribirle a Kutti.',
+        ),
+      );
     }
     try {
       const acceso = await agente.voz(conversacionId);

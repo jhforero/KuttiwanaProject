@@ -27,7 +27,11 @@ export type EstadoKutti = 'conectando' | 'escuchando' | 'pensando' | 'hablando' 
 export type EventosVoz = {
   alCambiarElPlan: () => void;
   alCambiarEstado: (estado: EstadoKutti) => void;
-  alTranscribir: (de: 'viajero' | 'kutti', texto: string) => void;
+  /**
+   * Texto de lo que se dijo. `clave` identifica el segmento: el mismo segmento llega varias veces
+   * mientras se completa, así que la app debe REEMPLAZAR el mensaje con esa clave, no agregar otro.
+   */
+  alTranscribir: (de: 'viajero' | 'kutti', texto: string, clave: string) => void;
   alTerminar: () => void;
 };
 
@@ -89,9 +93,21 @@ export async function llamarAKutti(acceso: AccesoVoz, eventos: EventosVoz): Prom
     }
   });
 
+  // Transcripciones (protocolo de LiveKit):
+  // - Lo que dice el viajero llega como un flujo NUEVO por cada actualización del reconocimiento de
+  //   voz, todos con el mismo lk.segment_id y cada uno con el texto completo hasta ese momento.
+  //   Agregarlos como mensajes separados producía "sí", "sí", "sí" o frases cortadas.
+  // - Lo que dice Kutti llega en un solo flujo, por pedazos.
+  // Por eso: dentro de un flujo se acumula, y entre flujos del mismo segmento se reemplaza.
   sala.registerTextStreamHandler(TEMA_TRANSCRIPCION, async (lector, info) => {
-    const texto = (await lector.readAll()).trim();
-    if (texto) eventos.alTranscribir(info.identity === sala.localParticipant.identity ? 'viajero' : 'kutti', texto);
+    const de = info.identity === sala.localParticipant.identity ? 'viajero' : 'kutti';
+    const segmento = lector.info.attributes?.['lk.segment_id'] ?? lector.info.id;
+    const clave = `${de}-${segmento}`;
+    let texto = '';
+    for await (const pedazo of lector) {
+      texto += pedazo;
+      if (texto.trim()) eventos.alTranscribir(de, texto.trim(), clave);
+    }
   });
 
   sala.on(lk.RoomEvent.Disconnected, () => {

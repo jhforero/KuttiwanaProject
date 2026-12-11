@@ -48,6 +48,17 @@ function Conversacion({ destino, onVolver }: { destino: Destino; onVolver: () =>
 
   const agregar = (m: Mensaje) => setMensajes((ms) => [...ms, m]);
 
+  // Un segmento de voz se actualiza en su lugar: así "sí" no aparece tres veces y la frase no se corta
+  const ponerTranscripcion = (de: Mensaje['de'], texto: string, clave: string) =>
+    setMensajes((ms) => {
+      const id = `voz-${clave}`;
+      const i = ms.findIndex((m) => m.id === id);
+      if (i === -1) return [...ms, { id, de, texto }];
+      const copia = ms.slice();
+      copia[i] = { ...copia[i], texto };
+      return copia;
+    });
+
   // Si la tarjeta no se puede leer, se avisa una sola vez (antes el error se tragaba en silencio)
   const avisoPlanMostrado = useRef(false);
 
@@ -122,7 +133,7 @@ function Conversacion({ destino, onVolver }: { destino: Destino; onVolver: () =>
           // perdió el aviso del canal de datos.
           if (estado === 'escuchando' && planIdActual.current) refrescarPlan(planIdActual.current);
         },
-        alTranscribir: (de, t) => agregar(nuevo(de, t)),
+        alTranscribir: (de, t, clave) => ponerTranscripcion(de, t, clave),
         alTerminar: () => {
           setLlamada(null);
           setSilenciado(false);
@@ -172,8 +183,9 @@ function Conversacion({ destino, onVolver }: { destino: Destino; onVolver: () =>
   }, [volver]);
 
   return (
-    <SafeAreaView style={estilos.pantalla} edges={['top', 'bottom']}>
-      <StatusBar style="dark" />
+    <SafeAreaView style={estilos.pantalla} edges={['bottom']}>
+      <StatusBar style="light" />
+      <SafeAreaView edges={['top']} style={estilos.franja}>
       <View style={[estilos.encabezado, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
         <Pressable
           accessibilityRole="button"
@@ -185,9 +197,10 @@ function Conversacion({ destino, onVolver }: { destino: Destino; onVolver: () =>
         </Pressable>
         <View>
           <Text style={estilos.marca}>{destino.nombre}</Text>
-          <Text style={estilos.subtitulo}>Kutti, tu asesor de viajes</Text>
+          <Text style={estilos.subtituloMarca}>Kutti, tu asesor de viajes</Text>
         </View>
       </View>
+      </SafeAreaView>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <FlatList
@@ -266,12 +279,16 @@ function Conversacion({ destino, onVolver }: { destino: Destino; onVolver: () =>
 
 function Bienvenida({ onElegir }: { onElegir: (d: Destino) => void }) {
   return (
-    <SafeAreaView style={estilos.pantalla} edges={['top', 'bottom']}>
-      <StatusBar style="dark" />
+    <SafeAreaView style={estilos.pantalla} edges={['bottom']}>
+      <StatusBar style="light" />
+      <SafeAreaView edges={['top']} style={estilos.franja}>
       <View style={estilos.encabezado}>
-        <Text style={estilos.marca}>Kuttiwana</Text>
-        <Text style={estilos.subtitulo}>Planes por Colombia con tu asesor Kutti</Text>
+        <Text style={estilos.marca}>
+          Kutti<Text style={estilos.marcaAcento}>wana</Text>
+        </Text>
+        <Text style={estilos.subtituloMarca}>Planes por Colombia con tu asesor Kutti</Text>
       </View>
+      </SafeAreaView>
       <Inicio onElegir={onElegir} />
     </SafeAreaView>
   );
@@ -294,10 +311,13 @@ export default function App() {
 
 const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: colores.fondo },
-  encabezado: { paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colores.borde },
-  marca: { fontSize: 22, fontWeight: '800', color: colores.primario },
+  franja: { backgroundColor: colores.primario },
+  encabezado: { paddingHorizontal: 16, paddingVertical: 12, backgroundColor: colores.primario },
+  marca: { fontSize: 26, fontWeight: '900', color: '#fff', letterSpacing: 0.3 },
+  marcaAcento: { color: colores.sol },
+  subtituloMarca: { color: '#D7F0EE' },
   subtitulo: { color: colores.suave },
-  volver: { fontSize: 34, lineHeight: 36, color: colores.primario, fontWeight: '600' },
+  volver: { fontSize: 34, lineHeight: 36, color: '#fff', fontWeight: '600' },
   lista: { padding: 12, gap: 8 },
   burbuja: {
     alignSelf: 'flex-start',

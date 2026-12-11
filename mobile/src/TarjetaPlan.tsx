@@ -2,7 +2,7 @@
  * Tarjeta del plan: la "pantalla" de ADR-0007. La voz (o el chat) resume; aquí se ve el detalle
  * y aquí, y solo aquí, el viajero confirma.
  */
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Plan, pesos } from './api';
 import { colores } from './tema';
@@ -35,17 +35,20 @@ export function TarjetaPlan({ plan, confirmando, onConfirmar }: Props) {
   return (
     <View style={estilos.tarjeta}>
       <Text style={estilos.titulo}>{confirmado ? '✓ Plan confirmado' : 'Tu plan'}</Text>
+      {/* Con muchos ítems la lista se desplaza dentro de la tarjeta y no empuja el chat fuera de la pantalla */}
+      <ScrollView style={estilos.items} contentContainerStyle={{ gap: 8 }} nestedScrollEnabled>
       {plan.items.map((i) => (
         <View key={i.item_id} style={estilos.item}>
           <Text style={estilos.icono}>{i.esencial ? '🏠' : '⛵'}</Text>
           <View style={{ flex: 1 }}>
-            <Text style={estilos.nombre} numberOfLines={1}>{i.nombre}</Text>
+            <Text style={estilos.nombre} numberOfLines={2}>{i.nombre}</Text>
             <Text style={estilos.detalle}>
               {cuando(i.desde, i.hasta, i.hora)} · {i.personas} {i.personas === 1 ? 'persona' : 'personas'}
             </Text>
           </View>
         </View>
       ))}
+      </ScrollView>
 
       {c ? (
         <View style={estilos.totales}>
@@ -87,6 +90,7 @@ const estilos = StyleSheet.create({
   },
   titulo: { fontSize: 16, fontWeight: '700', color: colores.texto },
   vacio: { color: colores.suave },
+  items: { maxHeight: 150 },
   item: { flexDirection: 'row', gap: 10, alignItems: 'center' },
   icono: { fontSize: 20 },
   nombre: { fontWeight: '600', color: colores.texto },

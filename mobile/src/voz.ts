@@ -10,10 +10,17 @@
  */
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import type { Participant, RemoteParticipant, Room } from 'livekit-client';
+import { NativeModules } from 'react-native';
 
 import type { AccesoVoz } from './api';
 
-export const vozDisponible = Constants.executionEnvironment !== ExecutionEnvironment.StoreClient;
+/**
+ * La voz solo está disponible si el módulo nativo de WebRTC de LiveKit está en la app.
+ * No basta con detectar Expo Go: una app compilada sin el módulo también fallaría. Por eso se
+ * revisa el módulo nativo directamente, con el mismo nombre que usa @livekit/react-native-webrtc.
+ */
+export const vozDisponible =
+  Constants.executionEnvironment !== ExecutionEnvironment.StoreClient && NativeModules.LKRNWebRTCModule != null;
 
 export type EstadoKutti = 'conectando' | 'escuchando' | 'pensando' | 'hablando' | 'desconectado';
 
@@ -52,7 +59,9 @@ function estadoDelAgente(valor: string | undefined): EstadoKutti | null {
 
 export async function llamarAKutti(acceso: AccesoVoz, eventos: EventosVoz): Promise<LlamadaVoz> {
   if (!vozDisponible) {
-    throw new Error('La voz necesita la app compilada (development build). En Expo Go puedes escribirle a Kutti.');
+    throw new Error(
+      'Esta app no tiene el módulo de voz. Abre la app Kuttiwana compilada con EAS; en Expo Go puedes escribirle a Kutti.',
+    );
   }
   // Carga diferida: en Expo Go estos módulos nativos no existen y romperían la app al importarlos.
   // eslint-disable-next-line @typescript-eslint/no-require-imports

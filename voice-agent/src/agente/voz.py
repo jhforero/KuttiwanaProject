@@ -64,6 +64,18 @@ NOMBRE_AGENTE = os.getenv("KUTTIWANA_AGENTE_VOZ_NOMBRE", "kutti")
 SALUDO = "Saluda en una frase como Kutti, el asesor de viajes de Kuttiwana, y pregunta a dónde le gustaría viajar."
 
 
+def saludo_de_voz(plan: dict[str, Any] | None) -> str:
+    """Si el viajero ya eligió destino en la app (o lo dijo por chat), Kutti no vuelve a preguntarlo."""
+    destino = ((plan or {}).get("preferencias") or {}).get("destino")
+    if not destino:
+        return SALUDO
+    return (
+        f"Saluda en una frase como Kutti, el asesor de viajes de Kuttiwana. El viajero ya eligió {destino}: "
+        "no preguntes el destino; pregunta qué fechas tiene en mente y cuántas personas viajan, "
+        "salvo que el estado del viaje ya lo diga."
+    )
+
+
 def instrucciones() -> str:
     return cargar_prompt() + "\n\n" + (PROMPTS / f"{PROMPT_VOZ}.md").read_text(encoding="utf-8")
 
@@ -195,7 +207,11 @@ async def sesion_de_voz(ctx: JobContext) -> None:
 
     herramientas = construir_herramientas(cliente, definiciones, cifras_vistas, avisar_a_la_app)
     await session.start(agent=KuttiVoz(cliente, herramientas, cifras_vistas), room=ctx.room)
-    await session.generate_reply(instructions=SALUDO)
+    try:
+        plan_inicial = await cliente.ver_plan()
+    except Exception:  # noqa: BLE001 - sin plan se saluda igual
+        plan_inicial = None
+    await session.generate_reply(instructions=saludo_de_voz(plan_inicial))
 
 
 def main() -> None:

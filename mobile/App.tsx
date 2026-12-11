@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  BackHandler,
   FlatList,
   KeyboardAvoidingView,
   Platform,
@@ -20,6 +21,8 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { agente, kuttiwana, Plan } from './src/api';
 import { configuracionFaltante } from './src/config';
+import { Destino } from './src/destinos';
+import { Inicio } from './src/Inicio';
 import { TarjetaPlan } from './src/TarjetaPlan';
 import { EstadoKutti, LlamadaVoz, llamarAKutti, vozDisponible } from './src/voz';
 import { colores } from './src/tema';
@@ -29,7 +32,7 @@ type Mensaje = { id: string; de: 'kutti' | 'viajero' | 'sistema'; texto: string 
 let contador = 0;
 const nuevo = (de: Mensaje['de'], texto: string): Mensaje => ({ id: String(contador++), de, texto });
 
-function Conversacion() {
+function Conversacion({ destino, onVolver }: { destino: Destino; onVolver: () => void }) {
   const [mensajes, setMensajes] = useState<Mensaje[]>([]);
   const [conversacionId, setConversacionId] = useState<string | null>(null);
   const [planId, setPlanId] = useState<string | null>(null);
@@ -65,7 +68,7 @@ function Conversacion() {
     if (falta) return agregar(nuevo('sistema', falta));
     setPensando(true);
     try {
-      const c = await agente.iniciar();
+      const c = await agente.iniciar(destino.id);
       setConversacionId(c.conversacion_id);
       setPlanId(c.plan_id);
       planIdActual.current = c.plan_id;
@@ -76,7 +79,7 @@ function Conversacion() {
     } finally {
       setPensando(false);
     }
-  }, [refrescarPlan]);
+  }, [refrescarPlan, destino.id]);
 
   useEffect(() => {
     iniciar();
@@ -153,12 +156,37 @@ function Conversacion() {
     }
   };
 
+  // Al salir de la conversación se cuelga la llamada para no dejar a Kutti escuchando
+  const volver = useCallback(async () => {
+    if (llamada) await llamada.colgar().catch(() => undefined);
+    onVolver();
+  }, [llamada, onVolver]);
+
+  // Botón "atrás" de Android: vuelve a los destinos en lugar de cerrar la app
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      volver();
+      return true;
+    });
+    return () => sub.remove();
+  }, [volver]);
+
   return (
     <SafeAreaView style={estilos.pantalla} edges={['top', 'bottom']}>
       <StatusBar style="dark" />
-      <View style={estilos.encabezado}>
-        <Text style={estilos.marca}>Kuttiwana</Text>
-        <Text style={estilos.subtitulo}>Kutti, tu asesor de viajes</Text>
+      <View style={[estilos.encabezado, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Volver a destinos"
+          onPress={volver}
+          hitSlop={12}
+        >
+          <Text style={estilos.volver}>‹</Text>
+        </Pressable>
+        <View>
+          <Text style={estilos.marca}>{destino.nombre}</Text>
+          <Text style={estilos.subtitulo}>Kutti, tu asesor de viajes</Text>
+        </View>
       </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -236,10 +264,30 @@ function Conversacion() {
   );
 }
 
+function Bienvenida({ onElegir }: { onElegir: (d: Destino) => void }) {
+  return (
+    <SafeAreaView style={estilos.pantalla} edges={['top', 'bottom']}>
+      <StatusBar style="dark" />
+      <View style={estilos.encabezado}>
+        <Text style={estilos.marca}>Kuttiwana</Text>
+        <Text style={estilos.subtitulo}>Planes por Colombia con tu asesor Kutti</Text>
+      </View>
+      <Inicio onElegir={onElegir} />
+    </SafeAreaView>
+  );
+}
+
 export default function App() {
+  // Navegación mínima con estado: dos pantallas no justifican una librería nativa nueva,
+  // que además obligaría a recompilar la app con EAS.
+  const [destino, setDestino] = useState<Destino | null>(null);
   return (
     <SafeAreaProvider>
-      <Conversacion />
+      {destino ? (
+        <Conversacion key={destino.id} destino={destino} onVolver={() => setDestino(null)} />
+      ) : (
+        <Bienvenida onElegir={setDestino} />
+      )}
     </SafeAreaProvider>
   );
 }
@@ -249,6 +297,7 @@ const estilos = StyleSheet.create({
   encabezado: { paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colores.borde },
   marca: { fontSize: 22, fontWeight: '800', color: colores.primario },
   subtitulo: { color: colores.suave },
+  volver: { fontSize: 34, lineHeight: 36, color: colores.primario, fontWeight: '600' },
   lista: { padding: 12, gap: 8 },
   burbuja: {
     alignSelf: 'flex-start',

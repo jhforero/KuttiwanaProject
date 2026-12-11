@@ -86,3 +86,12 @@ def test_el_despacho_de_la_app_trae_viajero_y_plan():
     assert datos_del_despacho('{"viajero_id": "app-jean", "plan_id": "plan-1"}') == ("app-jean", "plan-1")
     assert datos_del_despacho("") == (VIAJERO_ID, None)  # modo console: plan nuevo
     assert datos_del_despacho("no es json") == (VIAJERO_ID, None)
+
+
+def test_saludo_de_voz_usa_el_destino_elegido_en_la_app():
+    from agente.voz import SALUDO, saludo_de_voz
+
+    assert saludo_de_voz(None) == SALUDO
+    assert saludo_de_voz({"plan_id": "p", "preferencias": None}) == SALUDO
+    con_destino = saludo_de_voz({"plan_id": "p", "preferencias": {"destino": "Cartagena"}})
+    assert "Cartagena" in con_destino and "no preguntes el destino" in con_destino

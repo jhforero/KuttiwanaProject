@@ -2,6 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versionado semántico](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Agregado
+- Inicio de la app con tarjetas de destinos con foto: Cartagena abre a Kutti con el destino ya elegido; los demás son "Próximamente" y registran interés.
+- Kutti saluda con el destino elegido, por chat y por voz.
+
+### Corregido
+- La tarjeta del plan se relee al terminar cada turno de voz, aunque se pierda el aviso del canal de datos, y avisa si no se puede leer.
+- La voz se habilita solo si la app trae el módulo nativo de WebRTC (en Expo Go muestra un aviso en lugar de fallar).
+
 ## [0.3.0] · Sprint 1 (parte 2): Kutti con voz · 2026-12-04
 
 Kutti ya habla: el mismo agente, con las mismas herramientas y reglas de seguridad, ahora conversa por voz en español.

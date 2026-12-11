@@ -105,3 +105,34 @@ async def test_sin_credenciales_de_livekit_la_voz_responde_503(monkeypatch):
     finally:
         await c.aclose()
         await ciclo.__aexit__(None, None, None)
+
+
+async def test_destino_elegido_en_la_app_queda_en_el_plan():
+    falsa, c, ciclo = await _cliente([])
+    try:
+        r = await c.post("/conversaciones", json={"viajero_id": "app-jean", "destino": "cartagena"})
+        assert r.status_code == 201
+        assert "Cartagena" in r.json()["saludo"]
+        _, datos, encabezados = next(x for x in falsa.llamadas if x[0] == "/herramientas/actualizar_preferencias")
+        assert datos["destino"] == "Cartagena" and encabezados["x-demo-actor"] == "viajero:app-jean"
+
+        # Un destino que aún no está abierto no inicia conversación (y su texto nunca llega al prompt)
+        r = await c.post("/conversaciones", json={"viajero_id": "app-jean", "destino": "santa-marta"})
+        assert r.status_code == 422
+    finally:
+        await c.aclose()
+        await ciclo.__aexit__(None, None, None)
+
+
+async def test_interes_en_destinos_proximos():
+    _, c, ciclo = await _cliente([])
+    try:
+        for viajero, destino, esperado in [("app-a", "san-andres", 202), ("app-b", "san-andres", 202),
+                                           ("app-a", "marte", 422)]:
+            r = await c.post("/interes-destinos", json={"viajero_id": viajero, "destino": destino})
+            assert r.status_code == esperado
+        conteo = (await c.get("/interes-destinos")).json()
+        assert conteo["san-andres"] == 2 and conteo["santa-marta"] == 0
+    finally:
+        await c.aclose()
+        await ciclo.__aexit__(None, None, None)

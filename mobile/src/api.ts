@@ -62,10 +62,17 @@ async function pedir<T>(url: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const agente = {
-  iniciar: () =>
+  /** Inicia la conversación; el destino elegido en el inicio queda en las preferencias del plan. */
+  iniciar: (destino?: string) =>
     pedir<Conversacion>(`${AGENTE_URL}/conversaciones`, {
       method: 'POST',
-      body: JSON.stringify({ viajero_id: VIAJERO_ID }),
+      body: JSON.stringify({ viajero_id: VIAJERO_ID, destino }),
+    }),
+  /** Interés en un destino "Próximamente". */
+  interes: (destino: string) =>
+    pedir<Record<string, number>>(`${AGENTE_URL}/interes-destinos`, {
+      method: 'POST',
+      body: JSON.stringify({ viajero_id: VIAJERO_ID, destino }),
     }),
   enviar: (conversacionId: string, texto: string) =>
     pedir<RespuestaKutti>(`${AGENTE_URL}/conversaciones/${conversacionId}/mensajes`, {

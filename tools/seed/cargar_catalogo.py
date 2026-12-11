@@ -139,12 +139,20 @@ def main() -> None:
                 else {"duracion_horas": s["duracion_horas"], "horarios": s["horarios"]}
             ),
             "sugerencias": s.get("sugerencias", []),
+            "fotos": s.get("fotos", []),
         }
         # Publica el propio proveedor, no el administrador (ADR-0018)
         codigo, r = api.llamar("POST", "/catalogo/servicios", cuerpo, actor=f"proveedor:{s['proveedor_id']}")
         exigir(codigo in (201, 409), f"Publicar {s['id']}: {r}")
         if codigo == 409:
             existentes += 1
+            # Servicio cargado antes de que existieran las fotos: se le ponen ahora (idempotente)
+            if s.get("fotos"):
+                codigo, r = api.llamar(
+                    "PUT", f"/catalogo/servicios/{s['id']}/fotos", {"fotos": s["fotos"]},
+                    actor=f"proveedor:{s['proveedor_id']}",
+                )
+                exigir(codigo == 200, f"Fotos de {s['id']}: {r}")
         elif r["estado"] == "EN_REVISION":
             en_revision += 1
         else:

@@ -16,6 +16,9 @@ class ServicioRepositorio(Protocol):
     async def agregar(self, servicio: Servicio) -> None:
         """Guarda el servicio y publica sus eventos en la misma transacción."""
 
+    async def actualizar(self, servicio: Servicio) -> None:
+        """Guarda los cambios con control de concurrencia optimista y publica sus eventos."""
+
 
 class CalendarioRepositorio(Protocol):
     async def obtener(self, servicio_id: str, desde: date, hasta: date) -> list[EntradaDisponibilidad]:

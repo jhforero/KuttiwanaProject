@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import httpx
 
 from agente.servidor import crear_app
@@ -136,3 +138,41 @@ async def test_interes_en_destinos_proximos():
     finally:
         await c.aclose()
         await ciclo.__aexit__(None, None, None)
+
+
+async def test_favoritos_de_la_vitrina_llegan_a_kutti_por_chat_y_por_voz(monkeypatch):
+    import jwt as _jwt
+
+    from agente.config import ajustes
+
+    secreto = "secreto-de-prueba-con-longitud-suficiente-123"
+    monkeypatch.setattr(ajustes(), "livekit_url", "wss://kuttiwana.livekit.cloud")
+    monkeypatch.setattr(ajustes(), "livekit_api_key", "APIprueba")
+    monkeypatch.setattr(ajustes(), "livekit_api_secret", secreto)
+    modelo = ModeloGuionado([decir("¡Listo!")])
+    falsa = ApiFalsa()
+    app = crear_app(fabrica_modelo=lambda: modelo, transporte_api=httpx.MockTransport(falsa))
+    async with app.router.lifespan_context(app):
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://agente") as c:
+            r = await c.post("/conversaciones", json={
+                "viajero_id": "app-jean", "destino": "cartagena",
+                # uno repetido, uno que no existe y uno en revisión: se ignoran
+                "seleccion": ["srv-alo-01", "srv-act-05", "srv-alo-01", "srv-nada", "srv-raro"],
+            })
+            assert r.status_code == 201, r.text
+            saludo = r.json()["saludo"]
+            assert "Casa Colonial del Cabrero" in saludo and "Tour a pie" in saludo
+
+            cid = r.json()["conversacion_id"]
+            await c.post(f"/conversaciones/{cid}/mensajes", json={"texto": "Somos dos"})
+            sistema = modelo.recibido[0]["sistema"]
+            assert "srv-alo-01" in sistema and "srv-act-05" in sistema and "Ignora" not in sistema
+
+            acceso = (await c.post(f"/conversaciones/{cid}/voz")).json()
+            claims = _jwt.decode(acceso["token"], secreto, algorithms=["HS256"])
+            metadata = json.loads(claims["roomConfig"]["agents"][0]["metadata"])
+            assert "srv-alo-01" in metadata["nota"]
+
+            # Formato inválido de id: lo rechaza la validación
+            r = await c.post("/conversaciones", json={"viajero_id": "app-jean", "seleccion": ["DROP TABLE"]})
+            assert r.status_code == 422

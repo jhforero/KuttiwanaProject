@@ -64,9 +64,15 @@ NOMBRE_AGENTE = os.getenv("KUTTIWANA_AGENTE_VOZ_NOMBRE", "kutti")
 SALUDO = "Saluda en una frase como Kutti, el asesor de viajes de Kuttiwana, y pregunta a dónde le gustaría viajar."
 
 
-def saludo_de_voz(plan: dict[str, Any] | None) -> str:
+def saludo_de_voz(plan: dict[str, Any] | None, nota: str | None = None) -> str:
     """Si el viajero ya eligió destino en la app (o lo dijo por chat), Kutti no vuelve a preguntarlo."""
     destino = ((plan or {}).get("preferencias") or {}).get("destino")
+    if nota:
+        return (
+            "Saluda en una frase como Kutti, el asesor de viajes de Kuttiwana. Menciona brevemente lo que el "
+            "viajero marcó como favorito en la pantalla (máximo dos nombres) y pregunta fechas y cuántas personas "
+            "viajan, salvo que el estado del viaje ya lo diga."
+        )
     if not destino:
         return SALUDO
     return (
@@ -129,8 +135,11 @@ def construir_herramientas(
 
 
 class KuttiVoz(Agent):
-    def __init__(self, cliente: ClienteHerramientas, herramientas: list, cifras_vistas: set[int]) -> None:
-        super().__init__(instructions=instrucciones(), tools=herramientas)
+    def __init__(
+        self, cliente: ClienteHerramientas, herramientas: list, cifras_vistas: set[int], nota: str | None = None
+    ) -> None:
+        extra = f"\n\n## Lo que el viajero hizo en la pantalla\n{nota}" if nota else ""
+        super().__init__(instructions=instrucciones() + extra, tools=herramientas)
         self._cliente = cliente
         self._cifras_vistas = cifras_vistas
 
@@ -145,6 +154,15 @@ class KuttiVoz(Agent):
 
 
 server = AgentServer()
+
+
+def nota_del_despacho(metadata: str | None) -> str | None:
+    """Contexto de la pantalla (favoritos de la vitrina) que el servidor de Kutti puso en el token."""
+    try:
+        nota = (json.loads(metadata) if metadata else {}).get("nota")
+    except (json.JSONDecodeError, AttributeError):
+        return None
+    return nota if isinstance(nota, str) and nota.strip() else None
 
 
 def datos_del_despacho(metadata: str | None) -> tuple[str, str | None]:
@@ -165,6 +183,7 @@ async def sesion_de_voz(ctx: JobContext) -> None:
     ctx.add_shutdown_callback(http.aclose)
 
     viajero_id, plan_de_la_app = datos_del_despacho(ctx.job.metadata)
+    nota = nota_del_despacho(ctx.job.metadata)
     cliente = ClienteHerramientas(http, viajero_id)
     definiciones = await cliente.definiciones()
     if plan_de_la_app:
@@ -206,12 +225,12 @@ async def sesion_de_voz(ctx: JobContext) -> None:
             log.warning("cifras sin respaldo: %s", sorted(sin_respaldo))
 
     herramientas = construir_herramientas(cliente, definiciones, cifras_vistas, avisar_a_la_app)
-    await session.start(agent=KuttiVoz(cliente, herramientas, cifras_vistas), room=ctx.room)
+    await session.start(agent=KuttiVoz(cliente, herramientas, cifras_vistas, nota), room=ctx.room)
     try:
         plan_inicial = await cliente.ver_plan()
     except Exception:  # noqa: BLE001 - sin plan se saluda igual
         plan_inicial = None
-    await session.generate_reply(instructions=saludo_de_voz(plan_inicial))
+    await session.generate_reply(instructions=saludo_de_voz(plan_inicial, nota))
 
 
 def main() -> None:

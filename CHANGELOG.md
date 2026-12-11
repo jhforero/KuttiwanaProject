@@ -5,10 +5,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 ## [Sin publicar]
 
 ### Agregado
+- **Vitrina del destino:** galería de fotos, hoteles y planes con su detalle; marcar favoritos y hablar con Kutti, que arranca la llamada sola y empieza por esos favoritos.
+- **Fotos en el catálogo:** direcciones https con crédito en la ficha de cada servicio, `PUT /catalogo/servicios/{id}/fotos` para el proveedor y `GET /catalogo/vitrina` para la app. El script de carga pone fotos reales a los 30 servicios de Cartagena, también si ya estaban cargados.
+- Durante la conversación se ven las fotos de los favoritos y de lo que Kutti agrega al plan.
+- Encabezado con la marca en franja turquesa y acento amarillo.
 - Inicio de la app con tarjetas de destinos con foto: Cartagena abre a Kutti con el destino ya elegido; los demás son "Próximamente" y registran interés.
 - Kutti saluda con el destino elegido, por chat y por voz.
 
 ### Corregido
+- Las frases dichas por voz ya no se repiten ni se cortan en el chat ("sí, sí, sí").
 - La tarjeta del plan se relee al terminar cada turno de voz, aunque se pierda el aviso del canal de datos, y avisa si no se puede leer.
 - La voz se habilita solo si la app trae el módulo nativo de WebRTC (en Expo Go muestra un aviso en lugar de fallar).
 

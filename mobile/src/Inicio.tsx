@@ -32,7 +32,7 @@ export function Inicio({ onElegir }: Props) {
         <Pressable
           key={d.id}
           accessibilityRole="button"
-          accessibilityLabel={d.activo ? `Planear viaje a ${d.nombre}` : `${d.nombre}, próximamente`}
+          accessibilityLabel={d.activo ? `Ver hoteles y planes en ${d.nombre}` : `${d.nombre}, próximamente`}
           onPress={() => tocar(d)}
           style={({ pressed }) => [estilos.tarjeta, pressed && { opacity: 0.9 }]}
         >
@@ -47,7 +47,7 @@ export function Inicio({ onElegir }: Props) {
               <Text style={estilos.region}>{d.region}</Text>
               <Text style={estilos.nombre}>{d.nombre}</Text>
               <Text style={estilos.lema}>{d.lema}</Text>
-              {d.activo && <Text style={estilos.accion}>🎙 Hablar con Kutti →</Text>}
+              {d.activo && <Text style={estilos.accion}>Ver hoteles y planes →</Text>}
             </View>
             <Text style={estilos.credito}>{d.credito}</Text>
           </ImageBackground>

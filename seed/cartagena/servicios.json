@@ -47,9 +47,18 @@
         "cerca de restaurantes"
       ],
       "fotos": [
-        "placeholder://alojamiento/01/1",
-        "placeholder://alojamiento/01/2",
-        "placeholder://alojamiento/01/3"
+        {
+          "url": "https://images.unsplash.com/photo-1454873447885-cf1b26ac02e7?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Maarten van den Heuvel / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1534035265253-afe22046ba98?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Ricardo Gomez Angel / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1714739868340-c3bb4ed0a583?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Laura Angulo / Unsplash"
+        }
       ],
       "sugerencias": [
         "srv-act-05",
@@ -92,9 +101,18 @@
         "piscina del edificio"
       ],
       "fotos": [
-        "placeholder://alojamiento/02/1",
-        "placeholder://alojamiento/02/2",
-        "placeholder://alojamiento/02/3"
+        {
+          "url": "https://images.unsplash.com/photo-1708716175154-32344ec0868a?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Chema Photo / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1633394027858-fff49145f120?w=1080&q=70&auto=format&fit=crop",
+          "credito": "felipe prieto / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1444546099647-e96ebaff3019?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Armando Castillejos / Unsplash"
+        }
       ],
       "sugerencias": []
     },
@@ -133,9 +151,14 @@
         "vista a la bahía"
       ],
       "fotos": [
-        "placeholder://alojamiento/03/1",
-        "placeholder://alojamiento/03/2",
-        "placeholder://alojamiento/03/3"
+        {
+          "url": "https://images.unsplash.com/photo-1633394027858-fff49145f120?w=1080&q=70&auto=format&fit=crop",
+          "credito": "felipe prieto / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1708716175154-32344ec0868a?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Chema Photo / Unsplash"
+        }
       ],
       "sugerencias": []
     },
@@ -175,9 +198,14 @@
         "terraza"
       ],
       "fotos": [
-        "placeholder://alojamiento/04/1",
-        "placeholder://alojamiento/04/2",
-        "placeholder://alojamiento/04/3"
+        {
+          "url": "https://images.unsplash.com/photo-1534035265253-afe22046ba98?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Ricardo Gomez Angel / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1454873447885-cf1b26ac02e7?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Maarten van den Heuvel / Unsplash"
+        }
       ],
       "sugerencias": []
     },
@@ -217,9 +245,18 @@
         "presupuesto ajustado"
       ],
       "fotos": [
-        "placeholder://alojamiento/05/1",
-        "placeholder://alojamiento/05/2",
-        "placeholder://alojamiento/05/3"
+        {
+          "url": "https://images.unsplash.com/photo-1534035265253-afe22046ba98?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Ricardo Gomez Angel / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1714739868340-c3bb4ed0a583?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Laura Angulo / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1454873447885-cf1b26ac02e7?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Maarten van den Heuvel / Unsplash"
+        }
       ],
       "sugerencias": [
         "srv-act-07",
@@ -263,9 +300,18 @@
         "vida nocturna"
       ],
       "fotos": [
-        "placeholder://alojamiento/06/1",
-        "placeholder://alojamiento/06/2",
-        "placeholder://alojamiento/06/3"
+        {
+          "url": "https://images.unsplash.com/photo-1584115937617-2606161f3411?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Marco Almanza / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1534035265253-afe22046ba98?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Ricardo Gomez Angel / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1444546099647-e96ebaff3019?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Armando Castillejos / Unsplash"
+        }
       ],
       "sugerencias": [
         "srv-act-07",
@@ -309,9 +355,14 @@
         "manglares"
       ],
       "fotos": [
-        "placeholder://alojamiento/07/1",
-        "placeholder://alojamiento/07/2",
-        "placeholder://alojamiento/07/3"
+        {
+          "url": "https://images.unsplash.com/photo-1708716175154-32344ec0868a?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Chema Photo / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1576475510454-b0af18970e6d?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Darren Lawrence / Unsplash"
+        }
       ],
       "sugerencias": [
         "srv-act-10"
@@ -353,9 +404,18 @@
         "plancton"
       ],
       "fotos": [
-        "placeholder://alojamiento/08/1",
-        "placeholder://alojamiento/08/2",
-        "placeholder://alojamiento/08/3"
+        {
+          "url": "https://images.unsplash.com/photo-1576475510454-b0af18970e6d?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Darren Lawrence / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1723502436200-6aaaa56cc1d5?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Diego Céspedes Cabrera / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1444546099647-e96ebaff3019?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Armando Castillejos / Unsplash"
+        }
       ],
       "sugerencias": [
         "srv-act-13",
@@ -398,9 +458,14 @@
         "playa"
       ],
       "fotos": [
-        "placeholder://alojamiento/09/1",
-        "placeholder://alojamiento/09/2",
-        "placeholder://alojamiento/09/3"
+        {
+          "url": "https://images.unsplash.com/photo-1723502436200-6aaaa56cc1d5?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Diego Céspedes Cabrera / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1576475510454-b0af18970e6d?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Darren Lawrence / Unsplash"
+        }
       ],
       "sugerencias": [
         "srv-act-13",
@@ -442,9 +507,14 @@
         "familias"
       ],
       "fotos": [
-        "placeholder://alojamiento/10/1",
-        "placeholder://alojamiento/10/2",
-        "placeholder://alojamiento/10/3"
+        {
+          "url": "https://images.unsplash.com/photo-1633394027858-fff49145f120?w=1080&q=70&auto=format&fit=crop",
+          "credito": "felipe prieto / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1444546099647-e96ebaff3019?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Armando Castillejos / Unsplash"
+        }
       ],
       "sugerencias": []
     },
@@ -484,9 +554,18 @@
         "lancha incluida al llegar"
       ],
       "fotos": [
-        "placeholder://alojamiento/11/1",
-        "placeholder://alojamiento/11/2",
-        "placeholder://alojamiento/11/3"
+        {
+          "url": "https://images.unsplash.com/photo-1576475510454-b0af18970e6d?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Darren Lawrence / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1723502436200-6aaaa56cc1d5?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Diego Céspedes Cabrera / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1444546099647-e96ebaff3019?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Armando Castillejos / Unsplash"
+        }
       ],
       "sugerencias": [
         "srv-act-04",
@@ -528,9 +607,14 @@
         "barrio local"
       ],
       "fotos": [
-        "placeholder://alojamiento/12/1",
-        "placeholder://alojamiento/12/2",
-        "placeholder://alojamiento/12/3"
+        {
+          "url": "https://images.unsplash.com/photo-1633394027858-fff49145f120?w=1080&q=70&auto=format&fit=crop",
+          "credito": "felipe prieto / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1708716175154-32344ec0868a?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Chema Photo / Unsplash"
+        }
       ],
       "sugerencias": []
     },
@@ -570,9 +654,14 @@
         "tranquilo"
       ],
       "fotos": [
-        "placeholder://alojamiento/13/1",
-        "placeholder://alojamiento/13/2",
-        "placeholder://alojamiento/13/3"
+        {
+          "url": "https://images.unsplash.com/photo-1576475510454-b0af18970e6d?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Darren Lawrence / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1444546099647-e96ebaff3019?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Armando Castillejos / Unsplash"
+        }
       ],
       "sugerencias": []
     },
@@ -612,9 +701,18 @@
         "parejas"
       ],
       "fotos": [
-        "placeholder://alojamiento/14/1",
-        "placeholder://alojamiento/14/2",
-        "placeholder://alojamiento/14/3"
+        {
+          "url": "https://images.unsplash.com/photo-1454873447885-cf1b26ac02e7?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Maarten van den Heuvel / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1714739868340-c3bb4ed0a583?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Laura Angulo / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1584115937617-2606161f3411?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Marco Almanza / Unsplash"
+        }
       ],
       "sugerencias": [
         "srv-act-05",
@@ -657,9 +755,14 @@
         "clima fresco"
       ],
       "fotos": [
-        "placeholder://alojamiento/15/1",
-        "placeholder://alojamiento/15/2",
-        "placeholder://alojamiento/15/3"
+        {
+          "url": "https://images.unsplash.com/photo-1672851612881-775cfd248971?w=1080&q=70&auto=format&fit=crop",
+          "credito": "David Restrepo / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1534035265253-afe22046ba98?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Ricardo Gomez Angel / Unsplash"
+        }
       ],
       "sugerencias": []
     },
@@ -702,9 +805,14 @@
         "grupos"
       ],
       "fotos": [
-        "placeholder://actividad/01/1",
-        "placeholder://actividad/01/2",
-        "placeholder://actividad/01/3"
+        {
+          "url": "https://images.unsplash.com/photo-1723502436200-6aaaa56cc1d5?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Diego Céspedes Cabrera / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1576475510454-b0af18970e6d?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Darren Lawrence / Unsplash"
+        }
       ]
     },
     {
@@ -745,9 +853,14 @@
         "presupuesto ajustado"
       ],
       "fotos": [
-        "placeholder://actividad/02/1",
-        "placeholder://actividad/02/2",
-        "placeholder://actividad/02/3"
+        {
+          "url": "https://images.unsplash.com/photo-1576475510454-b0af18970e6d?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Darren Lawrence / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1723502436200-6aaaa56cc1d5?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Diego Céspedes Cabrera / Unsplash"
+        }
       ]
     },
     {
@@ -788,9 +901,14 @@
         "islas"
       ],
       "fotos": [
-        "placeholder://actividad/03/1",
-        "placeholder://actividad/03/2",
-        "placeholder://actividad/03/3"
+        {
+          "url": "https://images.unsplash.com/photo-1576475510454-b0af18970e6d?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Darren Lawrence / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1723502436200-6aaaa56cc1d5?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Diego Céspedes Cabrera / Unsplash"
+        }
       ]
     },
     {
@@ -832,9 +950,14 @@
         "islas"
       ],
       "fotos": [
-        "placeholder://actividad/04/1",
-        "placeholder://actividad/04/2",
-        "placeholder://actividad/04/3"
+        {
+          "url": "https://images.unsplash.com/photo-1723502436200-6aaaa56cc1d5?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Diego Céspedes Cabrera / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1576475510454-b0af18970e6d?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Darren Lawrence / Unsplash"
+        }
       ]
     },
     {
@@ -876,9 +999,18 @@
         "primera vez"
       ],
       "fotos": [
-        "placeholder://actividad/05/1",
-        "placeholder://actividad/05/2",
-        "placeholder://actividad/05/3"
+        {
+          "url": "https://images.unsplash.com/photo-1584115937617-2606161f3411?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Marco Almanza / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1714739868340-c3bb4ed0a583?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Laura Angulo / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1454873447885-cf1b26ac02e7?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Maarten van den Heuvel / Unsplash"
+        }
       ]
     },
     {
@@ -919,9 +1051,14 @@
         "fotografía"
       ],
       "fotos": [
-        "placeholder://actividad/06/1",
-        "placeholder://actividad/06/2",
-        "placeholder://actividad/06/3"
+        {
+          "url": "https://images.unsplash.com/photo-1672984181706-68495d988419?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Alan de la Cruz / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1633394027858-fff49145f120?w=1080&q=70&auto=format&fit=crop",
+          "credito": "felipe prieto / Unsplash"
+        }
       ]
     },
     {
@@ -963,9 +1100,14 @@
         "local"
       ],
       "fotos": [
-        "placeholder://actividad/07/1",
-        "placeholder://actividad/07/2",
-        "placeholder://actividad/07/3"
+        {
+          "url": "https://images.unsplash.com/photo-1534035265253-afe22046ba98?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Ricardo Gomez Angel / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1454873447885-cf1b26ac02e7?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Maarten van den Heuvel / Unsplash"
+        }
       ]
     },
     {
@@ -1006,9 +1148,14 @@
         "lluvia"
       ],
       "fotos": [
-        "placeholder://actividad/08/1",
-        "placeholder://actividad/08/2",
-        "placeholder://actividad/08/3"
+        {
+          "url": "https://images.unsplash.com/photo-1454873447885-cf1b26ac02e7?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Maarten van den Heuvel / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1534035265253-afe22046ba98?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Ricardo Gomez Angel / Unsplash"
+        }
       ]
     },
     {
@@ -1049,9 +1196,14 @@
         "relajado"
       ],
       "fotos": [
-        "placeholder://actividad/09/1",
-        "placeholder://actividad/09/2",
-        "placeholder://actividad/09/3"
+        {
+          "url": "https://images.unsplash.com/photo-1444546099647-e96ebaff3019?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Armando Castillejos / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1633394027858-fff49145f120?w=1080&q=70&auto=format&fit=crop",
+          "credito": "felipe prieto / Unsplash"
+        }
       ]
     },
     {
@@ -1093,9 +1245,14 @@
         "atardecer"
       ],
       "fotos": [
-        "placeholder://actividad/10/1",
-        "placeholder://actividad/10/2",
-        "placeholder://actividad/10/3"
+        {
+          "url": "https://images.unsplash.com/photo-1708716175154-32344ec0868a?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Chema Photo / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1576475510454-b0af18970e6d?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Darren Lawrence / Unsplash"
+        }
       ]
     },
     {
@@ -1136,9 +1293,14 @@
         "música"
       ],
       "fotos": [
-        "placeholder://actividad/11/1",
-        "placeholder://actividad/11/2",
-        "placeholder://actividad/11/3"
+        {
+          "url": "https://images.unsplash.com/photo-1714739868340-c3bb4ed0a583?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Laura Angulo / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1534035265253-afe22046ba98?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Ricardo Gomez Angel / Unsplash"
+        }
       ]
     },
     {
@@ -1179,9 +1341,14 @@
         "fotografía"
       ],
       "fotos": [
-        "placeholder://actividad/12/1",
-        "placeholder://actividad/12/2",
-        "placeholder://actividad/12/3"
+        {
+          "url": "https://images.unsplash.com/photo-1708716175154-32344ec0868a?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Chema Photo / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1672851612881-775cfd248971?w=1080&q=70&auto=format&fit=crop",
+          "credito": "David Restrepo / Unsplash"
+        }
       ]
     },
     {
@@ -1222,9 +1389,14 @@
         "barú"
       ],
       "fotos": [
-        "placeholder://actividad/13/1",
-        "placeholder://actividad/13/2",
-        "placeholder://actividad/13/3"
+        {
+          "url": "https://images.unsplash.com/photo-1444546099647-e96ebaff3019?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Armando Castillejos / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1723502436200-6aaaa56cc1d5?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Diego Céspedes Cabrera / Unsplash"
+        }
       ]
     },
     {
@@ -1266,9 +1438,14 @@
         "caminar"
       ],
       "fotos": [
-        "placeholder://actividad/14/1",
-        "placeholder://actividad/14/2",
-        "placeholder://actividad/14/3"
+        {
+          "url": "https://images.unsplash.com/photo-1534035265253-afe22046ba98?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Ricardo Gomez Angel / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1454873447885-cf1b26ac02e7?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Maarten van den Heuvel / Unsplash"
+        }
       ]
     },
     {
@@ -1309,9 +1486,14 @@
         "experiencia local"
       ],
       "fotos": [
-        "placeholder://actividad/15/1",
-        "placeholder://actividad/15/2",
-        "placeholder://actividad/15/3"
+        {
+          "url": "https://images.unsplash.com/photo-1444546099647-e96ebaff3019?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Armando Castillejos / Unsplash"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1708716175154-32344ec0868a?w=1080&q=70&auto=format&fit=crop",
+          "credito": "Chema Photo / Unsplash"
+        }
       ]
     }
   ]

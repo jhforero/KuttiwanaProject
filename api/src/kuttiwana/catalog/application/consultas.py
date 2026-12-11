@@ -84,3 +84,22 @@ class CatalogoConsultas(Protocol):
     async def buscar_alojamiento(self, c: CriteriosAlojamiento) -> list[OpcionAlojamiento]: ...
 
     async def buscar_actividades(self, c: CriteriosActividad) -> list[OpcionActividad]: ...
+
+
+@dataclass(frozen=True)
+class FichaVitrina:
+    """Lo que la app muestra en la vitrina de un destino: foto, nombre y precio de referencia."""
+
+    servicio_id: str
+    categoria: str
+    subtipo: str
+    nombre: str
+    descripcion: str
+    zona: str
+    capacidad: int
+    unidad_precio: str
+    precio_desde_centavos: int
+    politica_cancelacion: str
+    duracion_horas: float | None
+    etiquetas: tuple[str, ...]
+    fotos: tuple[dict[str, str], ...]

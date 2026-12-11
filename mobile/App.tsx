@@ -45,11 +45,18 @@ function Conversacion() {
 
   const agregar = (m: Mensaje) => setMensajes((ms) => [...ms, m]);
 
+  // Si la tarjeta no se puede leer, se avisa una sola vez (antes el error se tragaba en silencio)
+  const avisoPlanMostrado = useRef(false);
+
   const refrescarPlan = useCallback(async (id: string) => {
     try {
       setPlan(await kuttiwana.verPlan(id));
-    } catch {
-      /* la tarjeta se actualizará en el siguiente turno */
+      avisoPlanMostrado.current = false;
+    } catch (e) {
+      if (!avisoPlanMostrado.current) {
+        avisoPlanMostrado.current = true;
+        agregar(nuevo('sistema', `No pude actualizar tu plan: ${(e as Error).message}`));
+      }
     }
   }, []);
 
@@ -106,7 +113,12 @@ function Conversacion() {
       const acceso = await agente.voz(conversacionId);
       const l = await llamarAKutti(acceso, {
         alCambiarElPlan: () => planIdActual.current && refrescarPlan(planIdActual.current),
-        alCambiarEstado: setEstadoKutti,
+        alCambiarEstado: (estado) => {
+          setEstadoKutti(estado);
+          // Red de seguridad: cada vez que Kutti termina de hablar se relee el plan, por si se
+          // perdió el aviso del canal de datos.
+          if (estado === 'escuchando' && planIdActual.current) refrescarPlan(planIdActual.current);
+        },
         alTranscribir: (de, t) => agregar(nuevo(de, t)),
         alTerminar: () => {
           setLlamada(null);

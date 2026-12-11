@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from kuttiwana.catalog.domain.servicio import EntradaDisponibilidad, Servicio
 from kuttiwana.catalog.domain.temporadas import CalendarioDeTemporadas, RangoAnual, Temporada
+from kuttiwana.shared.errores import Conflicto
 from kuttiwana.shared.eventos import EventoDeDominio
 from kuttiwana.shared.outbox import registrar_eventos
 
@@ -43,6 +44,24 @@ class SqlServicioRepositorio:
             },
         )
         servicio.version = 1
+        await registrar_eventos(self._s, ESQUEMA, servicio.extraer_eventos())
+
+    async def actualizar(self, servicio: Servicio) -> None:
+        r = await self._s.execute(
+            text(
+                "UPDATE catalog.servicios SET estado = :estado, datos = CAST(:datos AS jsonb), version = version + 1 "
+                "WHERE id = :id AND version = :version"
+            ),
+            {
+                "id": servicio.id,
+                "estado": servicio.estado.value,
+                "datos": json.dumps(servicio.instantanea(), ensure_ascii=False),
+                "version": servicio.version,
+            },
+        )
+        if r.rowcount != 1:
+            raise Conflicto(f"El servicio {servicio.id} cambió mientras lo editabas; vuelve a intentarlo")
+        servicio.version += 1
         await registrar_eventos(self._s, ESQUEMA, servicio.extraer_eventos())
 
 

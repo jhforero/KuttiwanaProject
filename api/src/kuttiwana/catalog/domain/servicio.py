@@ -14,11 +14,32 @@ from kuttiwana.shared.eventos import EventoDeDominio
 
 EVENTO_SERVICIO_PUBLICADO = "catalog.ServicioPublicado.v1"
 EVENTO_DISPONIBILIDAD_REGISTRADA = "catalog.DisponibilidadRegistrada.v1"
+EVENTO_FOTOS_ACTUALIZADAS = "catalog.FotosDelServicioActualizadas.v1"
 
 MAX_NOMBRE = 120
 MAX_DESCRIPCION = 1000
 MAX_ETIQUETA = 40
 MAX_ETIQUETAS = 12
+MAX_FOTOS = 8
+MAX_URL_FOTO = 500
+MAX_CREDITO = 80
+
+
+def normalizar_fotos(fotos: list[dict[str, Any]]) -> tuple[dict[str, str], ...]:
+    """Las fotos son DIRECCIONES de archivos en un almacenamiento de objetos, nunca los archivos.
+
+    Solo se aceptan direcciones https (la app las descarga directamente) y un crédito corto del
+    autor. La imagen no se guarda en la base: así la base sigue liviana (ADR-0017, ADR-0020).
+    """
+    if len(fotos) > MAX_FOTOS:
+        raise ReglaDeNegocioViolada(f"Máximo {MAX_FOTOS} fotos por servicio")
+    limpias = []
+    for f in fotos:
+        url = str(f.get("url", "")).strip()
+        if not url.startswith("https://") or len(url) > MAX_URL_FOTO or any(c.isspace() for c in url):
+            raise ReglaDeNegocioViolada("Cada foto necesita una dirección https válida")
+        limpias.append({"url": url, "credito": sanitizar(str(f.get("credito", "")), MAX_CREDITO)})
+    return tuple(limpias)
 
 
 class Categoria(StrEnum):
@@ -61,6 +82,7 @@ class Servicio:
     sugerencias: tuple[str, ...]
     estado: Estado
     motivo_revision: str | None = None
+    fotos: tuple[dict[str, str], ...] = ()
     version: int = 0
     eventos: list[EventoDeDominio] = field(default_factory=list, repr=False)
 
@@ -92,6 +114,7 @@ class Servicio:
         detalles: dict[str, Any],
         sugerencias: list[str],
         temporadas_validas: frozenset[str],
+        fotos: list[dict[str, Any]] | None = None,
     ) -> Servicio:
         nombre = sanitizar(nombre, MAX_NOMBRE)
         descripcion = sanitizar(descripcion, MAX_DESCRIPCION)
@@ -137,9 +160,15 @@ class Servicio:
             sugerencias=tuple(sugerencias),
             estado=estado,
             motivo_revision="El texto parece contener instrucciones para un modelo de IA" if sospechoso else None,
+            fotos=normalizar_fotos(fotos or []),
         )
         servicio.eventos.append(EventoDeDominio(tipo=EVENTO_SERVICIO_PUBLICADO, datos=servicio.instantanea()))
         return servicio
+
+    def cambiar_fotos(self, fotos: list[dict[str, Any]]) -> None:
+        """El proveedor reemplaza las fotos de su servicio (el orden importa: la primera es la portada)."""
+        self.fotos = normalizar_fotos(fotos)
+        self.eventos.append(EventoDeDominio(tipo=EVENTO_FOTOS_ACTUALIZADAS, datos=self.instantanea()))
 
     def precio_estadia(self, temporadas_por_noche: list[str]) -> Dinero:
         """Suma la tarifa de cada noche según su temporada."""
@@ -173,6 +202,7 @@ class Servicio:
             "sugerencias": list(self.sugerencias),
             "estado": self.estado.value,
             "motivo_revision": self.motivo_revision,
+            "fotos": [dict(f) for f in self.fotos],
         }
 
     @classmethod
@@ -194,6 +224,7 @@ class Servicio:
             sugerencias=tuple(d["sugerencias"]),
             estado=Estado(d["estado"]),
             motivo_revision=d.get("motivo_revision"),
+            fotos=tuple(d.get("fotos", [])),
             version=version,
         )
 

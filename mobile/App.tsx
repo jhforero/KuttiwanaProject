@@ -4,12 +4,13 @@
  * en Expo Go la app sigue funcionando por texto.
  */
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   BackHandler,
   FlatList,
   KeyboardAvoidingView,
+  Image,
   Platform,
   Pressable,
   StyleSheet,
@@ -19,10 +20,12 @@ import {
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
-import { agente, kuttiwana, Plan } from './src/api';
+import { agente, FichaVitrina, kuttiwana, Plan, Vitrina } from './src/api';
 import { configuracionFaltante } from './src/config';
+import { DetalleServicio } from './src/DetalleServicio';
 import { Destino } from './src/destinos';
 import { Inicio } from './src/Inicio';
+import { PantallaDestino } from './src/PantallaDestino';
 import { TarjetaPlan } from './src/TarjetaPlan';
 import { EstadoKutti, LlamadaVoz, llamarAKutti, vozDisponible } from './src/voz';
 import { colores } from './src/tema';
@@ -32,7 +35,15 @@ type Mensaje = { id: string; de: 'kutti' | 'viajero' | 'sistema'; texto: string 
 let contador = 0;
 const nuevo = (de: Mensaje['de'], texto: string): Mensaje => ({ id: String(contador++), de, texto });
 
-function Conversacion({ destino, onVolver }: { destino: Destino; onVolver: () => void }) {
+type PropsConversacion = {
+  destino: Destino;
+  favoritos: string[];
+  vitrina: Vitrina | null;
+  conVoz: boolean;
+  onVolver: () => void;
+};
+
+function Conversacion({ destino, favoritos, vitrina, conVoz, onVolver }: PropsConversacion) {
   const [mensajes, setMensajes] = useState<Mensaje[]>([]);
   const [conversacionId, setConversacionId] = useState<string | null>(null);
   const [planId, setPlanId] = useState<string | null>(null);
@@ -45,6 +56,18 @@ function Conversacion({ destino, onVolver }: { destino: Destino; onVolver: () =>
   const [silenciado, setSilenciado] = useState(false);
   const lista = useRef<FlatList<Mensaje>>(null);
   const planIdActual = useRef<string | null>(null);
+  const [detalle, setDetalle] = useState<FichaVitrina | null>(null);
+
+  // Fichas del catálogo por id, para mostrar fotos de lo que el viajero marcó y de lo que Kutti agrega
+  const catalogo = useMemo(() => {
+    const m = new Map<string, FichaVitrina>();
+    for (const f of [...(vitrina?.alojamientos ?? []), ...(vitrina?.actividades ?? [])]) m.set(f.servicio_id, f);
+    return m;
+  }, [vitrina]);
+  const enPantalla = useMemo(() => {
+    const ids = [...(plan?.items.map((i) => i.servicio_id) ?? []), ...favoritos];
+    return [...new Set(ids)].map((id) => catalogo.get(id)).filter((f): f is FichaVitrina => !!f?.fotos.length);
+  }, [plan, favoritos, catalogo]);
 
   const agregar = (m: Mensaje) => setMensajes((ms) => [...ms, m]);
 
@@ -79,7 +102,7 @@ function Conversacion({ destino, onVolver }: { destino: Destino; onVolver: () =>
     if (falta) return agregar(nuevo('sistema', falta));
     setPensando(true);
     try {
-      const c = await agente.iniciar(destino.id);
+      const c = await agente.iniciar(destino.id, favoritos);
       setConversacionId(c.conversacion_id);
       setPlanId(c.plan_id);
       planIdActual.current = c.plan_id;
@@ -90,7 +113,7 @@ function Conversacion({ destino, onVolver }: { destino: Destino; onVolver: () =>
     } finally {
       setPensando(false);
     }
-  }, [refrescarPlan, destino.id]);
+  }, [refrescarPlan, destino.id, favoritos]);
 
   useEffect(() => {
     iniciar();
@@ -147,6 +170,15 @@ function Conversacion({ destino, onVolver }: { destino: Destino; onVolver: () =>
     }
   };
 
+  // Si el viajero eligió "Hablar con Kutti", la llamada arranca sola apenas existe la conversación
+  const vozIniciada = useRef(false);
+  useEffect(() => {
+    if (conVoz && conversacionId && !vozIniciada.current) {
+      vozIniciada.current = true;
+      hablar();
+    }
+  }, [conVoz, conversacionId]);
+
   const alternarSilencio = async () => {
     if (!llamada) return;
     await llamada.silenciar(!silenciado);
@@ -202,6 +234,30 @@ function Conversacion({ destino, onVolver }: { destino: Destino; onVolver: () =>
       </View>
       </SafeAreaView>
 
+      {enPantalla.length > 0 && (
+        <View style={estilos.tira}>
+          <FlatList
+            horizontal
+            data={enPantalla}
+            keyExtractor={(f) => f.servicio_id}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ paddingHorizontal: 12, gap: 8 }}
+            renderItem={({ item }) => {
+              const enPlan = plan?.items.some((i) => i.servicio_id === item.servicio_id);
+              return (
+                <Pressable accessibilityRole="button" onPress={() => setDetalle(item)} style={estilos.miniatura}>
+                  <Image source={{ uri: item.fotos[0].url }} style={estilos.fotoMiniatura} />
+                  <Text style={estilos.nombreMiniatura} numberOfLines={1}>
+                    {enPlan ? '✓ ' : '♡ '}
+                    {item.nombre}
+                  </Text>
+                </Pressable>
+              );
+            }}
+          />
+        </View>
+      )}
+
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <FlatList
           ref={lista}
@@ -240,7 +296,7 @@ function Conversacion({ destino, onVolver }: { destino: Destino; onVolver: () =>
           </View>
         )}
 
-        <TarjetaPlan plan={plan} confirmando={confirmando} onConfirmar={confirmar} />
+        <TarjetaPlan plan={plan} confirmando={confirmando} onConfirmar={confirmar} catalogo={catalogo} />
 
         <View style={estilos.barra}>
           <Pressable
@@ -273,6 +329,7 @@ function Conversacion({ destino, onVolver }: { destino: Destino; onVolver: () =>
           </Pressable>
         </View>
       </KeyboardAvoidingView>
+      <DetalleServicio ficha={detalle} elegido={false} onCerrar={() => setDetalle(null)} />
     </SafeAreaView>
   );
 }
@@ -294,16 +351,81 @@ function Bienvenida({ onElegir }: { onElegir: (d: Destino) => void }) {
   );
 }
 
+function Encabezado({ titulo, subtitulo, onVolver }: { titulo: string; subtitulo: string; onVolver: () => void }) {
+  return (
+    <SafeAreaView edges={['top']} style={estilos.franja}>
+      <View style={[estilos.encabezado, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Volver" onPress={onVolver} hitSlop={12}>
+          <Text style={estilos.volver}>‹</Text>
+        </Pressable>
+        <View>
+          <Text style={estilos.marca}>{titulo}</Text>
+          <Text style={estilos.subtituloMarca}>{subtitulo}</Text>
+        </View>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+function VitrinaDelDestino({
+  destino,
+  favoritos,
+  onVolver,
+  onHablar,
+}: {
+  destino: Destino;
+  favoritos: string[];
+  onVolver: () => void;
+  onHablar: (favoritos: string[], vitrina: Vitrina | null, conVoz: boolean) => void;
+}) {
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      onVolver();
+      return true;
+    });
+    return () => sub.remove();
+  }, [onVolver]);
+  return (
+    <SafeAreaView style={estilos.pantalla} edges={['bottom']}>
+      <StatusBar style="light" />
+      <Encabezado titulo={destino.nombre} subtitulo={destino.region} onVolver={onVolver} />
+      <PantallaDestino destino={destino} favoritosIniciales={favoritos} onHablar={onHablar} />
+    </SafeAreaView>
+  );
+}
+
+type Pantalla =
+  | { tipo: 'inicio' }
+  | { tipo: 'destino'; destino: Destino; favoritos: string[] }
+  | { tipo: 'conversacion'; destino: Destino; favoritos: string[]; vitrina: Vitrina | null; conVoz: boolean };
+
 export default function App() {
-  // Navegación mínima con estado: dos pantallas no justifican una librería nativa nueva,
+  // Navegación mínima con estado: tres pantallas no justifican una librería nativa nueva,
   // que además obligaría a recompilar la app con EAS.
-  const [destino, setDestino] = useState<Destino | null>(null);
+  const [pantalla, setPantalla] = useState<Pantalla>({ tipo: 'inicio' });
+  const alInicio = useCallback(() => setPantalla({ tipo: 'inicio' }), []);
+
   return (
     <SafeAreaProvider>
-      {destino ? (
-        <Conversacion key={destino.id} destino={destino} onVolver={() => setDestino(null)} />
-      ) : (
-        <Bienvenida onElegir={setDestino} />
+      {pantalla.tipo === 'inicio' && <Bienvenida onElegir={(destino) => setPantalla({ tipo: 'destino', destino, favoritos: [] })} />}
+      {pantalla.tipo === 'destino' && (
+        <VitrinaDelDestino
+          destino={pantalla.destino}
+          favoritos={pantalla.favoritos}
+          onVolver={alInicio}
+          onHablar={(favoritos, vitrina, conVoz) =>
+            setPantalla({ tipo: 'conversacion', destino: pantalla.destino, favoritos, vitrina, conVoz })
+          }
+        />
+      )}
+      {pantalla.tipo === 'conversacion' && (
+        <Conversacion
+          destino={pantalla.destino}
+          favoritos={pantalla.favoritos}
+          vitrina={pantalla.vitrina}
+          conVoz={pantalla.conVoz}
+          onVolver={() => setPantalla({ tipo: 'destino', destino: pantalla.destino, favoritos: pantalla.favoritos })}
+        />
       )}
     </SafeAreaProvider>
   );
@@ -312,6 +434,10 @@ export default function App() {
 const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: colores.fondo },
   franja: { backgroundColor: colores.primario },
+  tira: { paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colores.borde },
+  miniatura: { width: 120, gap: 4 },
+  fotoMiniatura: { width: 120, height: 78, borderRadius: 10 },
+  nombreMiniatura: { fontSize: 12, color: colores.texto, fontWeight: '600' },
   encabezado: { paddingHorizontal: 16, paddingVertical: 12, backgroundColor: colores.primario },
   marca: { fontSize: 26, fontWeight: '900', color: '#fff', letterSpacing: 0.3 },
   marcaAcento: { color: colores.sol },

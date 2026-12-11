@@ -10,4 +10,5 @@ export const colores = {
   burbujaViajero: '#0E7C86',
   aviso: '#B45309',
   error: '#B91C1C',
+  exito: '#15803D',
 };

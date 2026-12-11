@@ -183,3 +183,32 @@ def test_temporada_que_cruza_fin_de_ano():
     assert cal.temporada_de(date(2026, 12, 31)) == "alta"
     assert cal.temporada_de(date(2027, 1, 10)) == "alta"
     assert cal.temporada_de(date(2027, 2, 10)) == "baja"
+
+
+# ---------------------------------------------------------------- Fotos
+
+
+def test_las_fotos_son_direcciones_https_con_credito_limpio():
+    from kuttiwana.catalog.domain.servicio import EVENTO_FOTOS_ACTUALIZADAS, MAX_FOTOS
+
+    s = _alojamiento(fotos=[{"url": "https://img.example/a.jpg", "credito": "  Ana   Ruiz "}])
+    assert s.fotos == ({"url": "https://img.example/a.jpg", "credito": "Ana Ruiz"},)
+    assert s.instantanea()["fotos"] == [{"url": "https://img.example/a.jpg", "credito": "Ana Ruiz"}]
+
+    for mala in ("http://img.example/a.jpg", "javascript:alert(1)", "https://img.example/a b.jpg"):
+        with pytest.raises(ReglaDeNegocioViolada):
+            _alojamiento(fotos=[{"url": mala}])
+    with pytest.raises(ReglaDeNegocioViolada):
+        _alojamiento(fotos=[{"url": f"https://img.example/{n}.jpg"} for n in range(MAX_FOTOS + 1)])
+
+    s.extraer_eventos()
+    s.cambiar_fotos([{"url": "https://img.example/b.jpg"}])
+    eventos = s.extraer_eventos()
+    assert [e.tipo for e in eventos] == [EVENTO_FOTOS_ACTUALIZADAS]
+    assert eventos[0].datos["fotos"][0]["url"] == "https://img.example/b.jpg"
+
+
+def test_un_servicio_guardado_sin_fotos_se_lee_con_fotos_vacias():
+    datos = _alojamiento().instantanea()
+    datos.pop("fotos")  # servicios publicados antes de que existieran las fotos
+    assert Servicio.desde_instantanea(datos, version=1).fotos == ()

@@ -37,6 +37,27 @@ export type Plan = {
   cotizacion: Cotizacion | null;
 };
 
+export type Foto = { url: string; credito: string };
+
+/** Ficha que la app muestra en la vitrina del destino (precio "desde", de referencia). */
+export type FichaVitrina = {
+  servicio_id: string;
+  categoria: 'alojamiento' | 'actividad';
+  subtipo: string;
+  nombre: string;
+  descripcion: string;
+  zona: string;
+  capacidad: number;
+  unidad_precio: 'por_noche' | 'por_persona' | 'por_grupo';
+  precio_desde_cop: number;
+  politica_cancelacion: string;
+  duracion_horas: number | null;
+  etiquetas: string[];
+  fotos: Foto[];
+};
+
+export type Vitrina = { alojamientos: FichaVitrina[]; actividades: FichaVitrina[] };
+
 export type Conversacion = { conversacion_id: string; plan_id: string; saludo: string };
 export type AccesoVoz = { url: string; token: string; sala: string; identidad: string };
 export type RespuestaKutti = { respuesta: string; plan_id: string; herramientas: string[]; duracion_ms: number };
@@ -63,10 +84,10 @@ async function pedir<T>(url: string, init: RequestInit = {}): Promise<T> {
 
 export const agente = {
   /** Inicia la conversación; el destino elegido en el inicio queda en las preferencias del plan. */
-  iniciar: (destino?: string) =>
+  iniciar: (destino?: string, seleccion: string[] = []) =>
     pedir<Conversacion>(`${AGENTE_URL}/conversaciones`, {
       method: 'POST',
-      body: JSON.stringify({ viajero_id: VIAJERO_ID, destino }),
+      body: JSON.stringify({ viajero_id: VIAJERO_ID, destino, seleccion }),
     }),
   /** Interés en un destino "Próximamente". */
   interes: (destino: string) =>
@@ -86,9 +107,14 @@ export const agente = {
 
 export const kuttiwana = {
   verPlan: (planId: string) => pedir<Plan>(`${API_URL}/planes/${planId}`),
+  vitrina: () => pedir<Vitrina>(`${API_URL}/catalogo/vitrina`),
   confirmar: (planId: string) => pedir<Plan>(`${API_URL}/planes/${planId}/confirmacion`, { method: 'POST' }),
 };
 
 export function pesos(valor: number): string {
   return '$' + Math.round(valor).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+export function porUnidad(unidad: FichaVitrina['unidad_precio']): string {
+  return unidad === 'por_noche' ? 'noche' : unidad === 'por_persona' ? 'persona' : 'grupo';
 }

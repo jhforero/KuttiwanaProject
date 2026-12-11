@@ -2,15 +2,17 @@
  * Tarjeta del plan: la "pantalla" de ADR-0007. La voz (o el chat) resume; aquí se ve el detalle
  * y aquí, y solo aquí, el viajero confirma.
  */
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Plan, pesos } from './api';
+import { FichaVitrina, Plan, pesos } from './api';
 import { colores } from './tema';
 
 type Props = {
   plan: Plan | null;
   confirmando: boolean;
   onConfirmar: () => void;
+  /** Fichas de la vitrina por servicio, para mostrar la foto de cada ítem del plan. */
+  catalogo?: Map<string, FichaVitrina>;
 };
 
 function cuando(desde: string, hasta: string | null, hora: string): string {
@@ -18,7 +20,7 @@ function cuando(desde: string, hasta: string | null, hora: string): string {
   return hasta ? `${f(desde)} → ${f(hasta)}` : `${f(desde)} · ${hora}`;
 }
 
-export function TarjetaPlan({ plan, confirmando, onConfirmar }: Props) {
+export function TarjetaPlan({ plan, confirmando, onConfirmar, catalogo }: Props) {
   if (!plan || plan.items.length === 0) {
     return (
       <View style={estilos.tarjeta}>
@@ -39,7 +41,11 @@ export function TarjetaPlan({ plan, confirmando, onConfirmar }: Props) {
       <ScrollView style={estilos.items} contentContainerStyle={{ gap: 8 }} nestedScrollEnabled>
       {plan.items.map((i) => (
         <View key={i.item_id} style={estilos.item}>
-          <Text style={estilos.icono}>{i.esencial ? '🏠' : '⛵'}</Text>
+          {catalogo?.get(i.servicio_id)?.fotos[0] ? (
+            <Image source={{ uri: catalogo.get(i.servicio_id)!.fotos[0].url }} style={estilos.miniatura} />
+          ) : (
+            <Text style={estilos.icono}>{i.esencial ? '🏠' : '⛵'}</Text>
+          )}
           <View style={{ flex: 1 }}>
             <Text style={estilos.nombre} numberOfLines={2}>{i.nombre}</Text>
             <Text style={estilos.detalle}>
@@ -93,6 +99,7 @@ const estilos = StyleSheet.create({
   items: { maxHeight: 150 },
   item: { flexDirection: 'row', gap: 10, alignItems: 'center' },
   icono: { fontSize: 20 },
+  miniatura: { width: 44, height: 44, borderRadius: 8 },
   nombre: { fontWeight: '600', color: colores.texto },
   detalle: { color: colores.suave, fontSize: 13 },
   totales: { marginTop: 4, gap: 2 },

@@ -20,6 +20,7 @@ import uuid
 from collections import Counter
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass, field
+from typing import Annotated, Any
 
 import httpx
 from fastapi import FastAPI, HTTPException
@@ -27,6 +28,7 @@ from pydantic import BaseModel, Field
 
 from agente.cli import BIENVENIDA
 from agente.config import ajustes
+from agente.contexto import MAX_SELECCION, nota_de_seleccion
 from agente.herramientas import ClienteHerramientas
 from agente.modelo import ModeloClaude, ModeloDeLenguaje
 from agente.nucleo import Agente
@@ -40,7 +42,10 @@ DESTINOS_ACTIVOS = {"cartagena": "Cartagena"}
 DESTINOS_PROXIMOS = {"santa-marta": "Santa Marta", "eje-cafetero": "Eje Cafetero", "san-andres": "San Andrés"}
 
 
-def saludo_para(destino: str | None) -> str:
+def saludo_para(destino: str | None, favoritos: list[str] | None = None) -> str:
+    if destino and favoritos:
+        lista = " y ".join(f"«{n}»" for n in favoritos[:2]) + (" y más" if len(favoritos) > 2 else "")
+        return f"¡Hola! Soy Kutti. Vi que te gustaron {lista} en {destino}. ¿Cuándo llegas y cuántos viajan?"
     if destino:
         return f"¡Hola! Soy Kutti, tu asesor de viajes. Armemos tu viaje a {destino}: ¿cuándo llegas y cuántos viajan?"
     return BIENVENIDA
@@ -57,11 +62,15 @@ class Conversacion:
     herramientas: ClienteHerramientas
     candado: asyncio.Lock = field(default_factory=asyncio.Lock)
     ultima_actividad: float = field(default_factory=time.monotonic)
+    nota_de_pantalla: str | None = None
 
 
 class NuevaConversacion(BaseModel):
     viajero_id: str = Field(pattern=r"^[a-z0-9-]{3,40}$", description="Identificador del viajero (MVP sin login)")
     destino: str | None = Field(default=None, description="Destino elegido en el inicio de la app, p. ej. 'cartagena'")
+    seleccion: list[Annotated[str, Field(pattern=r"^srv-[a-z0-9-]{1,40}$")]] = Field(
+        default_factory=list, max_length=MAX_SELECCION, description="Servicios marcados en la vitrina del destino"
+    )
 
 
 class InteresEnDestino(BaseModel):
@@ -149,14 +158,32 @@ def crear_app(
             plan_id = await agente.iniciar()
         except httpx.HTTPError as err:
             raise HTTPException(503, f"No se pudo contactar el API de Kuttiwana en {a.api_url}") from err
+        favoritos = await _favoritos(e.seleccion)
+        nota = nota_de_seleccion(favoritos)
+        agente.nota_de_pantalla = nota
         if destino:
             # El destino elegido en la pantalla queda en las preferencias del plan: Kutti lo ve en su contexto
             r = await herramientas.ejecutar("actualizar_preferencias", {"destino": destino})
             if r.es_error:
                 log.warning("No se pudo guardar el destino %s: %s", destino, r.contenido)
-        c = Conversacion(f"conv-{uuid.uuid4().hex[:12]}", e.viajero_id, agente, herramientas)
+        c = Conversacion(f"conv-{uuid.uuid4().hex[:12]}", e.viajero_id, agente, herramientas, nota_de_pantalla=nota)
         conversaciones[c.id] = c
-        return ConversacionCreada(conversacion_id=c.id, plan_id=plan_id, saludo=saludo_para(destino))
+        return ConversacionCreada(
+            conversacion_id=c.id, plan_id=plan_id, saludo=saludo_para(destino, [f["nombre"] for f in favoritos])
+        )
+
+    async def _favoritos(ids: list[str]) -> list[dict[str, Any]]:
+        """Solo cuentan los servicios que existen y están publicados (el resto se ignora sin error)."""
+        favoritos = []
+        for sid in dict.fromkeys(ids):  # sin repetidos, en el orden en que se marcaron
+            try:
+                r = await app.state.http.get(f"/catalogo/servicios/{sid}")
+            except httpx.HTTPError:
+                continue
+            if r.status_code == 200 and r.json().get("estado") == "PUBLICADO":
+                d = r.json()
+                favoritos.append({"servicio_id": d["id"], "nombre": d["nombre"], "categoria": d["categoria"]})
+        return favoritos
 
     @app.post("/interes-destinos", status_code=202)
     async def registrar_interes(e: InteresEnDestino) -> dict[str, int]:
@@ -194,7 +221,7 @@ def crear_app(
             acceso = emitir_token(
                 url=a.livekit_url, api_key=a.livekit_api_key, api_secret=a.livekit_api_secret,
                 nombre_agente=a.nombre_agente_voz, viajero_id=c.viajero_id,
-                plan_id=c.herramientas.plan_id or "", conversacion_id=c.id,
+                plan_id=c.herramientas.plan_id or "", conversacion_id=c.id, nota=c.nota_de_pantalla,
             )
         except RuntimeError as err:
             raise HTTPException(503, str(err)) from err

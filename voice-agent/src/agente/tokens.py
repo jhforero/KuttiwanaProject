@@ -35,6 +35,7 @@ def emitir_token(
     viajero_id: str,
     plan_id: str,
     conversacion_id: str,
+    nota: str | None = None,
 ) -> AccesoVoz:
     if not (url and api_key and api_secret):
         raise RuntimeError("Faltan LIVEKIT_URL, LIVEKIT_API_KEY o LIVEKIT_API_SECRET en el .env de la raíz")
@@ -59,7 +60,9 @@ def emitir_token(
                 agents=[
                     api.RoomAgentDispatch(
                         agent_name=nombre_agente,
-                        metadata=json.dumps({"viajero_id": viajero_id, "plan_id": plan_id}),
+                        metadata=json.dumps(
+                            {"viajero_id": viajero_id, "plan_id": plan_id, "nota": nota}, ensure_ascii=False
+                        ),
                     )
                 ]
             )

@@ -26,6 +26,8 @@ import random
 from datetime import date, timedelta
 from pathlib import Path
 
+from fotos_cartagena import fotos_de
+
 DESTINO = {"id": "dest-cartagena", "nombre": "Cartagena de Indias", "departamento": "Bolívar"}
 
 # --------------------------------------------------------------------------------------
@@ -273,7 +275,7 @@ def generar(semilla: int, desde: date, dias: int) -> dict:
             ],
             "politica_cancelacion": rng.choice(POLITICAS),
             "etiquetas": etiquetas,
-            "fotos": [f"placeholder://alojamiento/{i + 1:02d}/{n}" for n in range(1, 4)],
+            "fotos": fotos_de(f"srv-alo-{i + 1:02d}"),
             "sugerencias": AFINIDADES.get(zona, []),
         })
     for i, (ope, nombre, subtipo, zona, dur, cupo, unidad, precio, horarios, etiquetas, desc) in enumerate(ACTIVIDADES):
@@ -297,7 +299,7 @@ def generar(semilla: int, desde: date, dias: int) -> dict:
             ],
             "politica_cancelacion": rng.choice(POLITICAS),
             "etiquetas": etiquetas,
-            "fotos": [f"placeholder://actividad/{i + 1:02d}/{n}" for n in range(1, 4)],
+            "fotos": fotos_de(f"srv-act-{i + 1:02d}"),
         })
 
     # Resolver sugerencias por nombre → id

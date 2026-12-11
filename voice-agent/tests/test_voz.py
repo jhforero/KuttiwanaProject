@@ -95,3 +95,13 @@ def test_saludo_de_voz_usa_el_destino_elegido_en_la_app():
     assert saludo_de_voz({"plan_id": "p", "preferencias": None}) == SALUDO
     con_destino = saludo_de_voz({"plan_id": "p", "preferencias": {"destino": "Cartagena"}})
     assert "Cartagena" in con_destino and "no preguntes el destino" in con_destino
+
+
+def test_la_nota_de_la_pantalla_viaja_en_el_despacho():
+    from agente.voz import nota_del_despacho, saludo_de_voz
+
+    assert nota_del_despacho('{"viajero_id": "a", "plan_id": "p", "nota": "Marcó la Casa X"}') == "Marcó la Casa X"
+    assert nota_del_despacho('{"viajero_id": "a"}') is None
+    assert nota_del_despacho('{"nota": 5}') is None
+    assert nota_del_despacho("no es json") is None
+    assert "favorito" in saludo_de_voz({"preferencias": {"destino": "Cartagena"}}, "Marcó la Casa X")

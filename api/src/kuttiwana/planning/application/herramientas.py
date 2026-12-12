@@ -13,7 +13,8 @@ Reglas de seguridad aplicadas aquí (ADR-0005, ADR-0022):
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Any
+from typing import Any, Literal
+from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -22,6 +23,7 @@ from kuttiwana.catalog import (
     ContenidoDeProveedor,
     CriteriosActividad,
     CriteriosAlojamiento,
+    CriteriosFechas,
     VerificadorDePrecios,
 )
 from kuttiwana.planning.application import casos_de_uso as cu
@@ -86,6 +88,20 @@ class BuscarActividadesEntrada(BaseModel):
     intereses: list[str] = Field(
         default_factory=list, max_length=10, description="Intereses, p. ej. 'snorkel', 'historia', 'comida'"
     )
+
+
+class FechasDisponiblesEntrada(BaseModel):
+    """Encuentra las fechas MÁS PRÓXIMAS con disponibilidad, desde hoy. Úsala cuando el viajero no tiene fechas."""
+
+    personas: int = Field(ge=1, le=30, description="Número de viajeros")
+    categoria: Literal["alojamiento", "actividad"] = Field(
+        default="alojamiento", description="Qué buscar: alojamiento (noches seguidas) o actividad (un día)"
+    )
+    noches: int = Field(default=2, ge=1, le=30, description="Solo alojamiento: cuántas noches seguidas")
+    servicio_id: str | None = Field(
+        default=None, max_length=64, description="Un servicio concreto (p. ej. un favorito del viajero) o ninguno"
+    )
+    desde: date | None = Field(default=None, description="Desde qué fecha buscar; si no se envía, desde hoy")
 
 
 class ActualizarPreferenciasEntrada(_ConPlan):
@@ -328,6 +344,47 @@ def vista_plan(plan: Plan, sesion: SesionConversacional | None, ahora: datetime)
 # ================================================================== Ejecución
 
 
+ZONA_COLOMBIA = ZoneInfo("America/Bogota")
+
+
+class FechaPosible(BaseModel):
+    llegada: date
+    salida: date | None
+    opciones: int
+
+
+class ResultadoFechas(BaseModel):
+    herramienta: str = "fechas_disponibles"
+    hoy: date
+    desde: date
+    fechas: list[FechaPosible]
+    nota_para_el_agente: str
+
+
+async def fechas_disponibles(
+    e: FechasDisponiblesEntrada, catalogo: CatalogoConsultas, reloj: Reloj
+) -> ResultadoFechas:
+    """Nunca se busca en el pasado: si no hay fecha (o es anterior a hoy), se busca desde hoy en Colombia."""
+    hoy = reloj.ahora().astimezone(ZONA_COLOMBIA).date()
+    desde = max(e.desde or hoy, hoy)
+    fechas = await catalogo.fechas_disponibles(
+        CriteriosFechas(
+            desde=desde, personas=e.personas, categoria=e.categoria, noches=e.noches, servicio_id=e.servicio_id
+        )
+    )
+    nota = (
+        "Propón estas fechas, de la más próxima a la más lejana. Son las únicas con cupo confirmado."
+        if fechas
+        else "No hay disponibilidad desde esa fecha con esos datos. Dilo y propone cambiar noches o personas."
+    )
+    return ResultadoFechas(
+        hoy=hoy,
+        desde=desde,
+        fechas=[FechaPosible(llegada=f.llegada, salida=f.salida, opciones=f.opciones) for f in fechas],
+        nota_para_el_agente=nota,
+    )
+
+
 async def buscar_alojamiento(e: BuscarAlojamientoEntrada, catalogo: CatalogoConsultas) -> ResultadoAlojamiento:
     opciones = await catalogo.buscar_alojamiento(
         CriteriosAlojamiento(
@@ -414,6 +471,7 @@ def sugerencias_a_salida(sugerencias: list[cu.Sugerencia]) -> ResultadoSugerenci
 HERRAMIENTAS: dict[str, type[BaseModel]] = {
     "buscar_alojamiento": BuscarAlojamientoEntrada,
     "buscar_actividades": BuscarActividadesEntrada,
+    "fechas_disponibles": FechasDisponiblesEntrada,
     "actualizar_preferencias": ActualizarPreferenciasEntrada,
     "ver_plan": VerPlanEntrada,
     "agregar_alojamiento": AgregarAlojamientoEntrada,

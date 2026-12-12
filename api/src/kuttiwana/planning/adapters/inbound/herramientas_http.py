@@ -43,6 +43,13 @@ async def buscar_actividades(e: h.BuscarActividadesEntrada, s: AsyncSession = De
     return await h.buscar_actividades(e, consultas_del_catalogo(s))
 
 
+@router.post("/fechas_disponibles", response_model=h.ResultadoFechas)
+async def fechas_disponibles(
+    e: h.FechasDisponiblesEntrada, s: AsyncSession = Depends(sesion), r: Reloj = Depends(reloj)
+):
+    return await h.fechas_disponibles(e, consultas_del_catalogo(s), r)
+
+
 # ------------------------------------------------------------------ plan (solo el borrador)
 
 

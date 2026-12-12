@@ -28,7 +28,7 @@ export function Inicio({ onElegir }: Props) {
       <Text style={estilos.saludo}>¿A dónde quieres ir?</Text>
       <Text style={estilos.ayuda}>Elige un destino y arma tu viaje con Kutti, por chat o por voz.</Text>
 
-      {DESTINOS.map((d) => (
+      {DESTINOS.filter((d) => d.activo).map((d) => (
         <Pressable
           key={d.id}
           accessibilityRole="button"
@@ -53,6 +53,30 @@ export function Inicio({ onElegir }: Props) {
           </ImageBackground>
         </Pressable>
       ))}
+
+      <Text style={estilos.seccion}>Próximamente en Colombia</Text>
+      <Text style={estilos.ayuda}>Toca los que te gustaría visitar y te avisamos cuando abran.</Text>
+      <View style={estilos.rejilla}>
+        {DESTINOS.filter((d) => !d.activo).map((d) => (
+          <Pressable
+            key={d.id}
+            accessibilityRole="button"
+            accessibilityLabel={`${d.nombre}, próximamente`}
+            onPress={() => tocar(d)}
+            style={({ pressed }) => [estilos.mini, pressed && { opacity: 0.9 }]}
+          >
+            <ImageBackground source={{ uri: d.foto }} style={estilos.fotoMini} imageStyle={estilos.imagen}>
+              <View style={estilos.velo} />
+              <View style={estilos.pieMini}>
+                <Text style={estilos.nombreMini}>{d.nombre}</Text>
+                <Text style={estilos.lemaMini} numberOfLines={1}>
+                  {anotados.has(d.id) ? '♥ ¡Te avisaremos!' : d.region}
+                </Text>
+              </View>
+            </ImageBackground>
+          </Pressable>
+        ))}
+      </View>
     </ScrollView>
   );
 }
@@ -81,4 +105,11 @@ const estilos = StyleSheet.create({
   },
   textoEtiqueta: { color: colores.texto, fontWeight: '700', fontSize: 12 },
   credito: { position: 'absolute', bottom: 6, right: 10, color: 'rgba(255,255,255,0.7)', fontSize: 10 },
+  seccion: { fontSize: 18, fontWeight: '800', color: colores.texto, marginTop: 8 },
+  rejilla: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
+  mini: { width: '48.5%', borderRadius: 16, overflow: 'hidden', backgroundColor: colores.primario },
+  fotoMini: { height: 130, justifyContent: 'flex-end' },
+  pieMini: { padding: 10 },
+  nombreMini: { color: '#fff', fontSize: 17, fontWeight: '800' },
+  lemaMini: { color: '#F1F5F4', fontSize: 12 },
 });

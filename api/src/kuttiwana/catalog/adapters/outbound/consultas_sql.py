@@ -6,6 +6,7 @@ Lectura ligera (ADR-0021): del adaptador al modelo de lectura, sin pasar por ent
 from __future__ import annotations
 
 import unicodedata
+from datetime import date, timedelta
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,9 +15,11 @@ from kuttiwana.catalog.application.consultas import (
     ContenidoDeProveedor,
     CriteriosActividad,
     CriteriosAlojamiento,
+    CriteriosFechas,
     FichaVitrina,
     OpcionActividad,
     OpcionAlojamiento,
+    OpcionFecha,
     Salida,
 )
 from kuttiwana.shared.errores import ReglaDeNegocioViolada
@@ -46,11 +49,58 @@ class SqlCatalogoConsultas:
     def __init__(self, session: AsyncSession) -> None:
         self._s = session
 
-    async def vitrina(self, limite_por_categoria: int = 12) -> list[FichaVitrina]:
+    async def fechas_disponibles(self, c: CriteriosFechas) -> list[OpcionFecha]:
+        """Las fechas más próximas a `desde` con disponibilidad real en el modelo de lectura."""
+        filtro_servicio = "AND f.servicio_id = :servicio_id" if c.servicio_id else ""
+        params: dict = {"desde": c.desde, "personas": c.personas, "limite": c.limite}
+        if c.servicio_id:
+            params["servicio_id"] = c.servicio_id
+        if c.categoria == "actividad":
+            sql = f"""
+                SELECT d.fecha, count(DISTINCT d.servicio_id) AS opciones
+                FROM catalog.lectura_disponibilidad d
+                JOIN catalog.lectura_ficha_servicio f ON f.servicio_id = d.servicio_id
+                WHERE f.categoria = 'actividad' AND f.visible AND d.hora <> ''
+                  AND d.fecha >= :desde AND COALESCE(d.cupos, 0) >= :personas {filtro_servicio}
+                GROUP BY d.fecha ORDER BY d.fecha LIMIT :limite
+            """
+            filas = (await self._s.execute(text(sql), params)).all()
+            return [OpcionFecha(llegada=f.fecha, salida=None, opciones=f.opciones) for f in filas]
+
+        if not 1 <= c.noches <= MAX_NOCHES:
+            raise ReglaDeNegocioViolada(f"Entre 1 y {MAX_NOCHES} noches")
+        params["noches"] = c.noches
+        # Una fecha sirve si TODAS las noches desde ahí están libres (y cumple capacidad y estancia mínima)
+        sql = f"""
+            SELECT d.fecha, count(*) AS opciones
+            FROM catalog.lectura_disponibilidad d
+            JOIN catalog.lectura_ficha_servicio f ON f.servicio_id = d.servicio_id
+            WHERE f.categoria = 'alojamiento' AND f.visible AND f.capacidad >= :personas
+              AND COALESCE((f.ficha -> 'detalles' ->> 'estancia_minima_noches')::int, 1) <= :noches
+              AND d.hora = '' AND d.disponible AND d.fecha >= :desde {filtro_servicio}
+              AND (
+                SELECT count(*) FROM catalog.lectura_disponibilidad n
+                WHERE n.servicio_id = d.servicio_id AND n.hora = '' AND n.disponible
+                  AND n.fecha >= d.fecha AND n.fecha < d.fecha + :noches
+              ) = :noches
+            GROUP BY d.fecha ORDER BY d.fecha LIMIT :limite
+        """
+        filas = (await self._s.execute(text(sql), params)).all()
+        return [
+            OpcionFecha(llegada=f.fecha, salida=f.fecha + timedelta(days=c.noches), opciones=f.opciones)
+            for f in filas
+        ]
+
+    async def vitrina(self, desde: date, limite_por_categoria: int = 12) -> list[FichaVitrina]:
         """Servicios visibles para la vitrina de la app: primero los que tienen fotos, luego el más barato."""
         sql = """
-            SELECT categoria, ficha FROM (
-              SELECT f.categoria, f.ficha,
+            SELECT categoria, ficha, (
+              SELECT min(d.fecha) FROM catalog.lectura_disponibilidad d
+              WHERE d.servicio_id = t.servicio_id AND d.fecha >= :desde
+                AND (d.disponible OR (d.hora <> '' AND COALESCE(d.cupos, 0) > 0))
+            ) AS proxima_fecha
+            FROM (
+              SELECT f.servicio_id, f.categoria, f.ficha,
                      row_number() OVER (
                        PARTITION BY f.categoria
                        ORDER BY (jsonb_array_length(COALESCE(f.ficha -> 'fotos', '[]'::jsonb)) > 0) DESC,
@@ -62,7 +112,7 @@ class SqlCatalogoConsultas:
             WHERE n <= :limite
             ORDER BY categoria, n
         """
-        filas = (await self._s.execute(text(sql), {"limite": limite_por_categoria})).all()
+        filas = (await self._s.execute(text(sql), {"limite": limite_por_categoria, "desde": desde})).all()
         return [
             FichaVitrina(
                 servicio_id=f.ficha["id"],
@@ -78,6 +128,7 @@ class SqlCatalogoConsultas:
                 duracion_horas=(f.ficha.get("detalles") or {}).get("duracion_horas"),
                 etiquetas=tuple(f.ficha.get("etiquetas", [])),
                 fotos=tuple(f.ficha.get("fotos", [])),
+                proxima_fecha=f.proxima_fecha,
             )
             for f in filas
         ]

@@ -80,10 +80,31 @@ class OpcionActividad:
     contenido: ContenidoDeProveedor = field(default_factory=lambda: ContenidoDeProveedor("", "", ()))
 
 
+@dataclass(frozen=True)
+class CriteriosFechas:
+    """Fechas más próximas con disponibilidad, a partir de `desde` (normalmente hoy)."""
+
+    desde: date
+    personas: int
+    categoria: str = "alojamiento"  # "alojamiento" o "actividad"
+    noches: int = 2  # solo alojamiento: noches seguidas libres
+    servicio_id: str | None = None  # un servicio concreto o cualquiera
+    limite: int = 3
+
+
+@dataclass(frozen=True)
+class OpcionFecha:
+    llegada: date
+    salida: date | None  # None para actividades (un solo día)
+    opciones: int  # cuántos servicios sirven en esa fecha
+
+
 class CatalogoConsultas(Protocol):
     async def buscar_alojamiento(self, c: CriteriosAlojamiento) -> list[OpcionAlojamiento]: ...
 
     async def buscar_actividades(self, c: CriteriosActividad) -> list[OpcionActividad]: ...
+
+    async def fechas_disponibles(self, c: CriteriosFechas) -> list[OpcionFecha]: ...
 
 
 @dataclass(frozen=True)
@@ -103,3 +124,4 @@ class FichaVitrina:
     duracion_horas: float | None
     etiquetas: tuple[str, ...]
     fotos: tuple[dict[str, str], ...]
+    proxima_fecha: date | None = None  # primer día con disponibilidad desde la fecha consultada

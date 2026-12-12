@@ -204,6 +204,10 @@ async def test_fotos_y_vitrina_de_la_app(cliente):
     casa = vitrina["alojamientos"][0]
     assert casa["servicio_id"] == "srv-casa" and casa["fotos"] == [FOTO]
     assert casa["precio_desde_cop"] == 300_000  # la tarifa más baja, en pesos
+    assert casa["proxima_fecha"] is None  # aún sin calendario
+    await _noches_libres(cliente, "prov-1")
+    vitrina = (await cliente.get("/catalogo/vitrina", params={"desde": "2027-02-03"})).json()
+    assert vitrina["alojamientos"][0]["proxima_fecha"] == "2027-02-03"
 
     # El dueño reemplaza las fotos y la vitrina (modelo de lectura) se actualiza por evento
     otra = {"url": "https://images.unsplash.com/photo-1454873447885-cf1b26ac02e7", "credito": "Otra"}
@@ -228,3 +232,31 @@ async def test_la_vitrina_no_muestra_servicios_ocultos(cliente):
     r = await cliente.post("/proveedores/prov-1/suspension", headers=ADMIN, json={"motivo": "Prueba"})
     assert r.status_code == 200, r.text
     assert (await cliente.get("/catalogo/vitrina")).json()["alojamientos"] == []
+
+
+async def test_fechas_mas_proximas_desde_hoy(cliente):
+    await _temporadas(cliente)
+    await _proveedor_verificado(cliente, "prov-1")
+    await cliente.post("/catalogo/servicios", headers=como("prov-1"), json=_casa("prov-1"))
+    await _noches_libres(cliente, "prov-1")  # libres del 1 al 7 de febrero de 2027
+
+    # Sin fecha: busca desde hoy (el reloj de pruebas está en el 1 de enero de 2027)
+    r = await cliente.post("/herramientas/fechas_disponibles", json={"personas": 2, "noches": 3})
+    assert r.status_code == 200, r.text
+    cuerpo = r.json()
+    assert cuerpo["hoy"] == "2027-01-01"
+    assert [(f["llegada"], f["salida"]) for f in cuerpo["fechas"]] == [
+        ("2027-02-01", "2027-02-04"), ("2027-02-02", "2027-02-05"), ("2027-02-03", "2027-02-06"),
+    ]
+
+    # Una fecha en el pasado no se usa; y sin noches suficientes no hay fechas
+    r = await cliente.post("/herramientas/fechas_disponibles", json={"personas": 2, "noches": 3, "desde": "2020-01-01"})
+    assert r.json()["desde"] == "2027-01-01"
+    r = await cliente.post("/herramientas/fechas_disponibles", json={"personas": 2, "noches": 8})
+    assert r.json()["fechas"] == [] and "No hay disponibilidad" in r.json()["nota_para_el_agente"]
+    # Más personas que la capacidad: tampoco
+    r = await cliente.post("/herramientas/fechas_disponibles", json={"personas": 9, "noches": 2})
+    assert r.json()["fechas"] == []
+
+    nombres = [d["name"] for d in (await cliente.get("/herramientas")).json()]
+    assert "fechas_disponibles" in nombres

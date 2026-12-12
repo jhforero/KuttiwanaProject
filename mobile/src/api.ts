@@ -54,6 +54,7 @@ export type FichaVitrina = {
   duracion_horas: number | null;
   etiquetas: string[];
   fotos: Foto[];
+  proxima_fecha: string | null;
 };
 
 export type Vitrina = { alojamientos: FichaVitrina[]; actividades: FichaVitrina[] };
@@ -117,4 +118,12 @@ export function pesos(valor: number): string {
 
 export function porUnidad(unidad: FichaVitrina['unidad_precio']): string {
   return unidad === 'por_noche' ? 'noche' : unidad === 'por_persona' ? 'persona' : 'grupo';
+}
+
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+/** "2027-01-05" → "5 ene" */
+export function fechaCorta(iso: string): string {
+  const [, mes, dia] = iso.split('-').map(Number);
+  return `${dia} ${MESES[mes - 1]}`;
 }

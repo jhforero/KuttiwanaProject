@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
@@ -30,6 +31,8 @@ from kuttiwana.shared.errores import NoEncontrado
 from kuttiwana.shared.http import actor_actual, despachar_ahora, sesion
 
 router = APIRouter(prefix="/catalogo", tags=["Catálogo"])
+
+ZONA_COLOMBIA = ZoneInfo("America/Bogota")
 
 
 # ------------------------------------------------------------------ Temporadas
@@ -165,6 +168,7 @@ class FichaVitrinaSalida(BaseModel):
     duracion_horas: float | None
     etiquetas: list[str]
     fotos: list[dict[str, str]]
+    proxima_fecha: date | None
 
 
 class VitrinaSalida(BaseModel):
@@ -173,18 +177,20 @@ class VitrinaSalida(BaseModel):
 
 
 @router.get("/vitrina", response_model=VitrinaSalida)
-async def vitrina(s: AsyncSession = Depends(sesion)) -> VitrinaSalida:
+async def vitrina(desde: date | None = None, s: AsyncSession = Depends(sesion)) -> VitrinaSalida:
     """Lo que la app muestra al elegir un destino (lectura pública del modelo de lectura, ADR-0017).
 
     El precio es de referencia ("desde"): el que se cobra sale de la cotización (ADR-0005).
     """
-    fichas = await SqlCatalogoConsultas(s).vitrina()
+    # Sin fecha, "hoy" en Colombia: la vitrina muestra la próxima fecha disponible de cada servicio
+    fichas = await SqlCatalogoConsultas(s).vitrina(desde or datetime.now(ZONA_COLOMBIA).date())
     salida = [
         FichaVitrinaSalida(
             servicio_id=f.servicio_id, categoria=f.categoria, subtipo=f.subtipo, nombre=f.nombre,
             descripcion=f.descripcion, zona=f.zona, capacidad=f.capacidad, unidad_precio=f.unidad_precio,
             precio_desde_cop=f.precio_desde_centavos // 100, politica_cancelacion=f.politica_cancelacion,
             duracion_horas=f.duracion_horas, etiquetas=list(f.etiquetas), fotos=[dict(x) for x in f.fotos],
+            proxima_fecha=f.proxima_fecha,
         )
         for f in fichas
     ]

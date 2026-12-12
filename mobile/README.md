@@ -95,3 +95,15 @@ src/tema.ts          Colores
 ```bash
 npm run typecheck
 ```
+
+
+## Página web
+
+La misma app corre en el navegador:
+
+```bash
+cd mobile
+npx expo start --web
+```
+
+Se abre en `http://localhost:8081`. Usa **localhost** (no la IP de la Mac): el navegador solo deja usar el micrófono en `localhost` o en `https`. El API, el servidor de Kutti y el agente de voz deben estar corriendo igual que para el celular.

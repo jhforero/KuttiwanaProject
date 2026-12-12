@@ -24,6 +24,7 @@ from typing import Annotated, Any
 
 import httpx
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from agente.cli import BIENVENIDA
@@ -132,6 +133,13 @@ def crear_app(
         await app.state.http.aclose()
 
     app = FastAPI(title="Kuttiwana · Servidor del agente", version="0.4.0", lifespan=ciclo)
+    # La página web llama a este servidor desde el navegador (otro origen): CORS solo para orígenes locales
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origin_regex=a.cors_origenes_regex,
+        allow_methods=["GET", "POST", "DELETE"],
+        allow_headers=["Content-Type"],
+    )
 
     def _purgar() -> None:
         ahora = time.monotonic()

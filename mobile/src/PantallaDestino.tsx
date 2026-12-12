@@ -41,13 +41,30 @@ function Tarjeta({
   onAlternar: () => void;
 }) {
   const portada = ficha.fotos[0]?.url;
+  // El corazón va AL LADO del área que abre el detalle (no adentro): en la web un botón no puede
+  // contener otro botón.
   return (
-    <Pressable accessibilityRole="button" onPress={onVer} style={estilos.tarjeta}>
-      {portada ? (
-        <Image source={{ uri: portada }} style={estilos.portada} />
-      ) : (
-        <View style={[estilos.portada, { backgroundColor: colores.borde }]} />
-      )}
+    <View style={estilos.tarjeta}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Ver ${ficha.nombre}`} onPress={onVer}>
+        {portada ? (
+          <Image source={{ uri: portada }} style={estilos.portada} />
+        ) : (
+          <View style={[estilos.portada, { backgroundColor: colores.borde }]} />
+        )}
+        <View style={estilos.info}>
+          <Text style={estilos.nombre} numberOfLines={2}>
+            {ficha.nombre}
+          </Text>
+          <Text style={estilos.zona} numberOfLines={1}>
+            {ficha.zona}
+          </Text>
+          {ficha.proxima_fecha && <Text style={estilos.proxima}>📅 Desde el {fechaCorta(ficha.proxima_fecha)}</Text>}
+          <Text style={estilos.precio}>
+            desde {pesos(ficha.precio_desde_cop)}
+            <Text style={estilos.unidad}> /{porUnidad(ficha.unidad_precio)}</Text>
+          </Text>
+        </View>
+      </Pressable>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={elegido ? `Quitar ${ficha.nombre} de favoritos` : `Marcar ${ficha.nombre} como favorito`}
@@ -57,20 +74,7 @@ function Tarjeta({
       >
         <Text style={[estilos.textoCorazon, elegido && { color: '#fff' }]}>{elegido ? '♥' : '♡'} Me interesa</Text>
       </Pressable>
-      <View style={estilos.info}>
-        <Text style={estilos.nombre} numberOfLines={2}>
-          {ficha.nombre}
-        </Text>
-        <Text style={estilos.zona} numberOfLines={1}>
-          {ficha.zona}
-        </Text>
-        {ficha.proxima_fecha && <Text style={estilos.proxima}>📅 Desde el {fechaCorta(ficha.proxima_fecha)}</Text>}
-        <Text style={estilos.precio}>
-          desde {pesos(ficha.precio_desde_cop)}
-          <Text style={estilos.unidad}> /{porUnidad(ficha.unidad_precio)}</Text>
-        </Text>
-      </View>
-    </Pressable>
+    </View>
   );
 }
 

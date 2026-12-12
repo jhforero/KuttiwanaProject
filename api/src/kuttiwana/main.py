@@ -8,6 +8,7 @@ import logging
 from collections.abc import AsyncIterator
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from kuttiwana import catalog, planning, providers
@@ -60,6 +61,12 @@ def crear_app(
         lifespan=ciclo_de_vida,
     )
     registrar_manejadores_de_errores(app)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origin_regex=ajustes.cors_origenes_regex,
+        allow_methods=["GET", "POST", "PUT", "DELETE"],
+        allow_headers=["Content-Type", "X-Demo-Actor"],
+    )
     app.include_router(proveedores_router)
     app.include_router(catalogo_router)
     app.include_router(planificacion_router)

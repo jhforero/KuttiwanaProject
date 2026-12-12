@@ -8,19 +8,12 @@
  * - Cuando Kutti cambia el plan, el agente avisa por el canal de datos y la tarjeta se refresca.
  * - Lo que se dice (viajero y Kutti) llega transcrito por un flujo de texto y se muestra en el chat.
  */
-import Constants, { ExecutionEnvironment } from 'expo-constants';
 import type { Participant, RemoteParticipant, Room } from 'livekit-client';
-import { NativeModules } from 'react-native';
 
 import type { AccesoVoz } from './api';
+import { MENSAJE_SIN_VOZ, prepararAudio, reproducirAudioRemoto, terminarAudio, vozDisponible } from './plataformaVoz';
 
-/**
- * La voz solo está disponible si el módulo nativo de WebRTC de LiveKit está en la app.
- * No basta con detectar Expo Go: una app compilada sin el módulo también fallaría. Por eso se
- * revisa el módulo nativo directamente, con el mismo nombre que usa @livekit/react-native-webrtc.
- */
-export const vozDisponible =
-  Constants.executionEnvironment !== ExecutionEnvironment.StoreClient && NativeModules.LKRNWebRTCModule != null;
+export { MENSAJE_SIN_VOZ, vozDisponible };
 
 export type EstadoKutti = 'conectando' | 'escuchando' | 'pensando' | 'hablando' | 'desconectado';
 
@@ -44,8 +37,6 @@ const TEMA_PLAN = 'kuttiwana.plan';
 const TEMA_TRANSCRIPCION = 'lk.transcription';
 const ATRIBUTO_ESTADO = 'lk.agent.state';
 
-let globalesRegistradas = false;
-
 function estadoDelAgente(valor: string | undefined): EstadoKutti | null {
   switch (valor) {
     case 'listening':
@@ -62,24 +53,14 @@ function estadoDelAgente(valor: string | undefined): EstadoKutti | null {
 }
 
 export async function llamarAKutti(acceso: AccesoVoz, eventos: EventosVoz): Promise<LlamadaVoz> {
-  if (!vozDisponible) {
-    throw new Error(
-      'Esta app no tiene el módulo de voz. Abre la app Kuttiwana compilada con EAS; en Expo Go puedes escribirle a Kutti.',
-    );
-  }
-  // Carga diferida: en Expo Go estos módulos nativos no existen y romperían la app al importarlos.
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const lkNative = require('@livekit/react-native');
+  if (!vozDisponible) throw new Error(MENSAJE_SIN_VOZ);
+  await prepararAudio();
+  // Carga diferida: en el celular livekit-client necesita los globales que registra prepararAudio()
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const lk = require('livekit-client') as typeof import('livekit-client');
 
-  if (!globalesRegistradas) {
-    lkNative.registerGlobals();
-    globalesRegistradas = true;
-  }
-  await lkNative.AudioSession.startAudioSession();
-
   const sala: Room = new lk.Room();
+  reproducirAudioRemoto(sala);
   eventos.alCambiarEstado('conectando');
 
   sala.on(lk.RoomEvent.DataReceived, (_payload: Uint8Array, _p?: RemoteParticipant, _k?: unknown, tema?: string) => {
@@ -112,7 +93,7 @@ export async function llamarAKutti(acceso: AccesoVoz, eventos: EventosVoz): Prom
 
   sala.on(lk.RoomEvent.Disconnected, () => {
     eventos.alCambiarEstado('desconectado');
-    lkNative.AudioSession.stopAudioSession();
+    terminarAudio();
     eventos.alTerminar();
   });
 

@@ -22,6 +22,10 @@ class Settings(BaseSettings):
     tarifa_servicio_puntos_basicos: int = 800
     vigencia_cotizacion_minutos: int = 15
 
+    # Página web (Expo web): orígenes del navegador que pueden llamar al API. Por defecto solo la
+    # Mac y la red local en desarrollo; en la nube se cambia por el dominio real (ADR-0020).
+    cors_origenes_regex: str = r"^http://(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3})(:\d+)?$"
+
 
 @lru_cache
 def get_settings() -> Settings:

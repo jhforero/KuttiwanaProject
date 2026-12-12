@@ -27,7 +27,7 @@ import { Destino } from './src/destinos';
 import { Inicio } from './src/Inicio';
 import { PantallaDestino } from './src/PantallaDestino';
 import { TarjetaPlan } from './src/TarjetaPlan';
-import { EstadoKutti, LlamadaVoz, llamarAKutti, vozDisponible } from './src/voz';
+import { EstadoKutti, LlamadaVoz, llamarAKutti, MENSAJE_SIN_VOZ, vozDisponible } from './src/voz';
 import { colores } from './src/tema';
 
 type Mensaje = { id: string; de: 'kutti' | 'viajero' | 'sistema'; texto: string };
@@ -139,12 +139,7 @@ function Conversacion({ destino, favoritos, vitrina, conVoz, onVolver }: PropsCo
   const hablar = async () => {
     if (!conversacionId || llamada) return;
     if (!vozDisponible) {
-      return agregar(
-        nuevo(
-          'sistema',
-          'La voz funciona en la app Kuttiwana compilada con EAS, no en Expo Go. Aquí puedes escribirle a Kutti.',
-        ),
-      );
+      return agregar(nuevo('sistema', MENSAJE_SIN_VOZ));
     }
     try {
       const acceso = await agente.voz(conversacionId);

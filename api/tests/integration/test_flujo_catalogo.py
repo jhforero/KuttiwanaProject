@@ -260,3 +260,10 @@ async def test_fechas_mas_proximas_desde_hoy(cliente):
 
     nombres = [d["name"] for d in (await cliente.get("/herramientas")).json()]
     assert "fechas_disponibles" in nombres
+
+
+async def test_la_pagina_web_local_puede_leer_la_vitrina(cliente):
+    r = await cliente.get("/catalogo/vitrina", headers={"Origin": "http://localhost:8081"})
+    assert r.headers.get("access-control-allow-origin") == "http://localhost:8081"
+    r = await cliente.get("/catalogo/vitrina", headers={"Origin": "https://otro-sitio.com"})
+    assert "access-control-allow-origin" not in r.headers

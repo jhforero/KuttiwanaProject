@@ -31,6 +31,12 @@ class Ajustes(BaseSettings):
     livekit_api_secret: str = Field(default="", alias="LIVEKIT_API_SECRET")
     nombre_agente_voz: str = Field(default="kutti", alias="KUTTIWANA_AGENTE_VOZ_NOMBRE")
 
+    # Página web (Expo web): orígenes del navegador permitidos. En desarrollo, la Mac y la red local.
+    cors_origenes_regex: str = Field(
+        default=r"^http://(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3})(:\d+)?$",
+        alias="KUTTIWANA_CORS_ORIGENES_REGEX",
+    )
+
     # Límites de costo y de seguridad por sesión (ADR-0022)
     max_turnos: int = Field(default=40, alias="KUTTIWANA_AGENTE_MAX_TURNOS")
     max_herramientas_por_turno: int = Field(default=8, alias="KUTTIWANA_AGENTE_MAX_HERRAMIENTAS")

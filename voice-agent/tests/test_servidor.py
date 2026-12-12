@@ -176,3 +176,18 @@ async def test_favoritos_de_la_vitrina_llegan_a_kutti_por_chat_y_por_voz(monkeyp
             # Formato inválido de id: lo rechaza la validación
             r = await c.post("/conversaciones", json={"viajero_id": "app-jean", "seleccion": ["DROP TABLE"]})
             assert r.status_code == 422
+
+
+async def test_la_pagina_web_local_puede_llamar_al_servidor():
+    _, c, ciclo = await _cliente([])
+    try:
+        for origen, permitido in [("http://localhost:8081", True), ("http://192.168.1.37:8081", True),
+                                  ("https://sitio-malicioso.com", False)]:
+            r = await c.options("/conversaciones", headers={
+                "Origin": origen, "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            })
+            assert (r.headers.get("access-control-allow-origin") == origen) is permitido
+    finally:
+        await c.aclose()
+        await ciclo.__aexit__(None, None, None)

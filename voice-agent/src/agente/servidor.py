@@ -39,7 +39,16 @@ log = logging.getLogger("kuttiwana.agente.http")
 # Destinos que la app puede abrir con Kutti. Solo Cartagena tiene catálogo en el MVP; el resto se
 # muestran como "Próximamente" y solo registran interés. Lista cerrada: el texto llega al prompt.
 DESTINOS_ACTIVOS = {"cartagena": "Cartagena"}
-DESTINOS_PROXIMOS = {"santa-marta": "Santa Marta", "eje-cafetero": "Eje Cafetero", "san-andres": "San Andrés"}
+DESTINOS_PROXIMOS = {
+    "santa-marta": "Santa Marta",
+    "san-andres": "San Andrés",
+    "medellin": "Medellín",
+    "eje-cafetero": "Eje Cafetero",
+    "guatape": "Guatapé",
+    "bogota": "Bogotá",
+    "villa-de-leyva": "Villa de Leyva",
+    "la-guajira": "La Guajira",
+}
 
 
 def saludo_para(destino: str | None, favoritos: list[str] | None = None) -> str:

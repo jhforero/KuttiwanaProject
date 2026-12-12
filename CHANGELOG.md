@@ -5,6 +5,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 ## [Sin publicar]
 
 ### Agregado
+- **Fechas más próximas:** herramienta del agente `fechas_disponibles` (alojamiento con noches seguidas o actividad con cupo, desde hoy en Colombia, nunca en el pasado). Kutti la usa cuando el viajero no tiene fechas (prompt `sistema_v2`).
+- La vitrina muestra la **próxima fecha disponible** de cada hotel y plan (`proxima_fecha` en `GET /catalogo/vitrina`).
+- Ocho destinos de Colombia "Próximamente" en el inicio: Santa Marta, Medellín, Eje Cafetero, Guatapé, Bogotá, Villa de Leyva, La Guajira y San Andrés.
+
+### Cambiado
+- Marca en azul; volver con flecha arriba a la izquierda; "Me interesa" como corazón con leyenda.
+
+### Agregado
 - **Vitrina del destino:** galería de fotos, hoteles y planes con su detalle; marcar favoritos y hablar con Kutti, que arranca la llamada sola y empieza por esos favoritos.
 - **Fotos en el catálogo:** direcciones https con crédito en la ficha de cada servicio, `PUT /catalogo/servicios/{id}/fotos` para el proveedor y `GET /catalogo/vitrina` para la app. El script de carga pone fotos reales a los 30 servicios de Cartagena, también si ya estaban cargados.
 - Durante la conversación se ven las fotos de los favoritos y de lo que Kutti agrega al plan.

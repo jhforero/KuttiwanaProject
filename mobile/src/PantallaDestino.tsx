@@ -15,7 +15,7 @@ import {
   View,
 } from 'react-native';
 
-import { FichaVitrina, Foto, kuttiwana, pesos, porUnidad, Vitrina } from './api';
+import { fechaCorta, FichaVitrina, Foto, kuttiwana, pesos, porUnidad, Vitrina } from './api';
 import { DetalleServicio } from './DetalleServicio';
 import { Destino } from './destinos';
 import { Galeria } from './Galeria';
@@ -53,9 +53,9 @@ function Tarjeta({
         accessibilityLabel={elegido ? `Quitar ${ficha.nombre} de favoritos` : `Marcar ${ficha.nombre} como favorito`}
         onPress={onAlternar}
         hitSlop={8}
-        style={[estilos.corazon, elegido && { backgroundColor: colores.exito }]}
+        style={[estilos.corazon, elegido && { backgroundColor: colores.corazon }]}
       >
-        <Text style={{ color: elegido ? '#fff' : colores.texto, fontWeight: '800' }}>{elegido ? '✓' : '♡'}</Text>
+        <Text style={[estilos.textoCorazon, elegido && { color: '#fff' }]}>{elegido ? '♥' : '♡'} Me interesa</Text>
       </Pressable>
       <View style={estilos.info}>
         <Text style={estilos.nombre} numberOfLines={2}>
@@ -64,6 +64,7 @@ function Tarjeta({
         <Text style={estilos.zona} numberOfLines={1}>
           {ficha.zona}
         </Text>
+        {ficha.proxima_fecha && <Text style={estilos.proxima}>📅 Desde el {fechaCorta(ficha.proxima_fecha)}</Text>}
         <Text style={estilos.precio}>
           desde {pesos(ficha.precio_desde_cop)}
           <Text style={estilos.unidad}> /{porUnidad(ficha.unidad_precio)}</Text>
@@ -143,7 +144,7 @@ export function PantallaDestino({ destino, favoritosIniciales = [], onHablar }: 
             No pude cargar los hoteles y planes: {error}. Igual puedes hablar con Kutti.
           </Text>
         )}
-        {vitrina && seccion('Dónde quedarte', 'Toca para ver fotos · ♡ para guardarlo', vitrina.alojamientos)}
+        {vitrina && seccion('Dónde quedarte', 'Toca para ver fotos · ♡ Me interesa para guardarlo', vitrina.alojamientos)}
         {vitrina && seccion('Qué hacer', 'Planes y experiencias', vitrina.actividades)}
       </ScrollView>
 
@@ -209,13 +210,13 @@ const estilos = StyleSheet.create({
     position: 'absolute',
     top: 8,
     right: 8,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
     backgroundColor: 'rgba(255,255,255,0.95)',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
+  textoCorazon: { color: colores.corazon, fontWeight: '800', fontSize: 12 },
+  proxima: { color: colores.primario, fontSize: 12, fontWeight: '700', marginTop: 2 },
   info: { padding: 10, gap: 2 },
   nombre: { fontWeight: '700', color: colores.texto },
   zona: { color: colores.suave, fontSize: 12 },

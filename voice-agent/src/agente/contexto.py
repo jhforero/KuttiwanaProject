@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 PROMPTS = Path(__file__).resolve().parents[2] / "prompts"
-PROMPT_SISTEMA = "sistema_v1"  # se registra en cada traza (prompts como código)
+PROMPT_SISTEMA = "sistema_v2"  # se registra en cada traza (prompts como código)
 
 
 @dataclass

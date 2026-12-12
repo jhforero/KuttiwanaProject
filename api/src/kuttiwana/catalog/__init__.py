@@ -18,8 +18,10 @@ from kuttiwana.catalog.application.consultas import (
     ContenidoDeProveedor,
     CriteriosActividad,
     CriteriosAlojamiento,
+    CriteriosFechas,
     OpcionActividad,
     OpcionAlojamiento,
+    OpcionFecha,
     Salida,
 )
 from kuttiwana.catalog.application.precios import PrecioVerificado, VerificadorDePrecios
@@ -51,6 +53,8 @@ __all__ = [
     "ContenidoDeProveedor",
     "CriteriosActividad",
     "CriteriosAlojamiento",
+    "CriteriosFechas",
+    "OpcionFecha",
     "OpcionActividad",
     "OpcionAlojamiento",
     "Salida",

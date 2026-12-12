@@ -225,7 +225,9 @@ function Conversacion({ destino, favoritos, vitrina, conVoz, onVolver }: PropsCo
           onPress={volver}
           hitSlop={12}
         >
-          <Text style={estilos.volver}>‹</Text>
+          <View style={estilos.botonVolver}>
+            <Text style={estilos.volver}>←</Text>
+          </View>
         </Pressable>
         <View>
           <Text style={estilos.marca}>{destino.nombre}</Text>
@@ -248,7 +250,7 @@ function Conversacion({ destino, favoritos, vitrina, conVoz, onVolver }: PropsCo
                 <Pressable accessibilityRole="button" onPress={() => setDetalle(item)} style={estilos.miniatura}>
                   <Image source={{ uri: item.fotos[0].url }} style={estilos.fotoMiniatura} />
                   <Text style={estilos.nombreMiniatura} numberOfLines={1}>
-                    {enPlan ? '✓ ' : '♡ '}
+                    {enPlan ? '✓ ' : '♥ '}
                     {item.nombre}
                   </Text>
                 </Pressable>
@@ -356,7 +358,9 @@ function Encabezado({ titulo, subtitulo, onVolver }: { titulo: string; subtitulo
     <SafeAreaView edges={['top']} style={estilos.franja}>
       <View style={[estilos.encabezado, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Volver" onPress={onVolver} hitSlop={12}>
-          <Text style={estilos.volver}>‹</Text>
+          <View style={estilos.botonVolver}>
+            <Text style={estilos.volver}>←</Text>
+          </View>
         </Pressable>
         <View>
           <Text style={estilos.marca}>{titulo}</Text>
@@ -441,9 +445,17 @@ const estilos = StyleSheet.create({
   encabezado: { paddingHorizontal: 16, paddingVertical: 12, backgroundColor: colores.primario },
   marca: { fontSize: 26, fontWeight: '900', color: '#fff', letterSpacing: 0.3 },
   marcaAcento: { color: colores.sol },
-  subtituloMarca: { color: '#D7F0EE' },
+  subtituloMarca: { color: colores.textoSobrePrimario },
   subtitulo: { color: colores.suave },
-  volver: { fontSize: 34, lineHeight: 36, color: '#fff', fontWeight: '600' },
+  volver: { fontSize: 22, lineHeight: 24, color: '#fff', fontWeight: '700' },
+  botonVolver: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   lista: { padding: 12, gap: 8 },
   burbuja: {
     alignSelf: 'flex-start',
@@ -484,7 +496,7 @@ const estilos = StyleSheet.create({
     marginTop: 8,
     padding: 12,
     borderRadius: 14,
-    backgroundColor: '#E0F2F1',
+    backgroundColor: colores.primarioClaro,
     gap: 8,
   },
   textoLlamada: { color: colores.texto, fontWeight: '600' },

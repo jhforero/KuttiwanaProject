@@ -1,6 +1,6 @@
 [project]
 name = "kuttiwana-agente"
-version = "0.3.0"
+version = "0.4.0"
 description = "Agente conversacional de Kuttiwana: núcleo común para texto y voz (ADR-0005, ADR-0006, ADR-0022)"
 requires-python = ">=3.12,<3.15"
 dependencies = [

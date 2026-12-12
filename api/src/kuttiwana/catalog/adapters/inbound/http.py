@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from kuttiwana.catalog.adapters.outbound.consultas_sql import SqlCatalogoConsultas
 from kuttiwana.catalog.adapters.outbound.repositorios_sql import (
     SqlCalendarioRepositorio,
     SqlProveedoresHabilitados,
@@ -68,6 +69,15 @@ async def definir_temporadas(
 # ------------------------------------------------------------------ Servicios
 
 
+class FotoEntrada(BaseModel):
+    url: str = Field(min_length=9, max_length=500, description="Dirección https de la imagen")
+    credito: str = Field(default="", max_length=80, description="Autor de la foto")
+
+
+class FotosEntrada(BaseModel):
+    fotos: list[FotoEntrada] = Field(max_length=8, description="La primera es la portada")
+
+
 class ServicioEntrada(BaseModel):
     id: str = Field(min_length=1, max_length=64, pattern=r"^[a-z0-9-]+$")
     proveedor_id: str
@@ -83,6 +93,7 @@ class ServicioEntrada(BaseModel):
     etiquetas: list[str] = Field(default_factory=list)
     detalles: dict[str, Any] = Field(default_factory=dict)
     sugerencias: list[str] = Field(default_factory=list)
+    fotos: list[FotoEntrada] = Field(default_factory=list, max_length=8)
 
 
 class ServicioSalida(BaseModel):
@@ -92,6 +103,7 @@ class ServicioSalida(BaseModel):
     nombre: str
     estado: str
     motivo_revision: str | None
+    fotos: list[dict[str, str]] = Field(default_factory=list)
 
     @classmethod
     def de(cls, sv: Servicio) -> ServicioSalida:
@@ -102,6 +114,7 @@ class ServicioSalida(BaseModel):
             nombre=sv.nombre,
             estado=sv.estado.value,
             motivo_revision=sv.motivo_revision,
+            fotos=[dict(f) for f in sv.fotos],
         )
 
 
@@ -119,6 +132,66 @@ async def publicar(
         )
     await despachar_ahora(request)
     return ServicioSalida.de(servicio)
+
+
+@router.put("/servicios/{servicio_id}/fotos", response_model=ServicioSalida)
+async def cambiar_fotos(
+    servicio_id: str,
+    entrada: FotosEntrada,
+    request: Request,
+    actor: Actor = Depends(actor_actual),
+    s: AsyncSession = Depends(sesion),
+) -> ServicioSalida:
+    """El proveedor reemplaza las fotos de su servicio (solo direcciones; los archivos viven fuera de la base)."""
+    async with s.begin():
+        servicio = await cmd.cambiar_fotos(
+            actor, servicio_id, [f.model_dump() for f in entrada.fotos], SqlServicioRepositorio(s)
+        )
+    await despachar_ahora(request)
+    return ServicioSalida.de(servicio)
+
+
+class FichaVitrinaSalida(BaseModel):
+    servicio_id: str
+    categoria: str
+    subtipo: str
+    nombre: str
+    descripcion: str
+    zona: str
+    capacidad: int
+    unidad_precio: str
+    precio_desde_cop: int
+    politica_cancelacion: str
+    duracion_horas: float | None
+    etiquetas: list[str]
+    fotos: list[dict[str, str]]
+
+
+class VitrinaSalida(BaseModel):
+    alojamientos: list[FichaVitrinaSalida]
+    actividades: list[FichaVitrinaSalida]
+
+
+@router.get("/vitrina", response_model=VitrinaSalida)
+async def vitrina(s: AsyncSession = Depends(sesion)) -> VitrinaSalida:
+    """Lo que la app muestra al elegir un destino (lectura pública del modelo de lectura, ADR-0017).
+
+    El precio es de referencia ("desde"): el que se cobra sale de la cotización (ADR-0005).
+    """
+    fichas = await SqlCatalogoConsultas(s).vitrina()
+    salida = [
+        FichaVitrinaSalida(
+            servicio_id=f.servicio_id, categoria=f.categoria, subtipo=f.subtipo, nombre=f.nombre,
+            descripcion=f.descripcion, zona=f.zona, capacidad=f.capacidad, unidad_precio=f.unidad_precio,
+            precio_desde_cop=f.precio_desde_centavos // 100, politica_cancelacion=f.politica_cancelacion,
+            duracion_horas=f.duracion_horas, etiquetas=list(f.etiquetas), fotos=[dict(x) for x in f.fotos],
+        )
+        for f in fichas
+    ]
+    return VitrinaSalida(
+        alojamientos=[f for f in salida if f.categoria == "alojamiento"],
+        actividades=[f for f in salida if f.categoria == "actividad"],
+    )
 
 
 @router.get("/servicios/{servicio_id}", response_model=ServicioSalida)

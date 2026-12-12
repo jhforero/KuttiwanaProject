@@ -14,6 +14,7 @@ from kuttiwana.catalog.application.consultas import (
     ContenidoDeProveedor,
     CriteriosActividad,
     CriteriosAlojamiento,
+    FichaVitrina,
     OpcionActividad,
     OpcionAlojamiento,
     Salida,
@@ -44,6 +45,42 @@ def _contenido(ficha: dict) -> ContenidoDeProveedor:
 class SqlCatalogoConsultas:
     def __init__(self, session: AsyncSession) -> None:
         self._s = session
+
+    async def vitrina(self, limite_por_categoria: int = 12) -> list[FichaVitrina]:
+        """Servicios visibles para la vitrina de la app: primero los que tienen fotos, luego el más barato."""
+        sql = """
+            SELECT categoria, ficha FROM (
+              SELECT f.categoria, f.ficha,
+                     row_number() OVER (
+                       PARTITION BY f.categoria
+                       ORDER BY (jsonb_array_length(COALESCE(f.ficha -> 'fotos', '[]'::jsonb)) > 0) DESC,
+                                f.servicio_id
+                     ) AS n
+              FROM catalog.lectura_ficha_servicio f
+              WHERE f.visible
+            ) t
+            WHERE n <= :limite
+            ORDER BY categoria, n
+        """
+        filas = (await self._s.execute(text(sql), {"limite": limite_por_categoria})).all()
+        return [
+            FichaVitrina(
+                servicio_id=f.ficha["id"],
+                categoria=f.categoria,
+                subtipo=f.ficha.get("subtipo", ""),
+                nombre=f.ficha["nombre"],
+                descripcion=f.ficha.get("descripcion", ""),
+                zona=f.ficha.get("zona", ""),
+                capacidad=f.ficha.get("capacidad", 1),
+                unidad_precio=f.ficha.get("unidad_precio", ""),
+                precio_desde_centavos=min(f.ficha["tarifas_centavos"].values()),
+                politica_cancelacion=f.ficha.get("politica_cancelacion", ""),
+                duracion_horas=(f.ficha.get("detalles") or {}).get("duracion_horas"),
+                etiquetas=tuple(f.ficha.get("etiquetas", [])),
+                fotos=tuple(f.ficha.get("fotos", [])),
+            )
+            for f in filas
+        ]
 
     async def buscar_alojamiento(self, c: CriteriosAlojamiento) -> list[OpcionAlojamiento]:
         noches = (c.salida - c.llegada).days

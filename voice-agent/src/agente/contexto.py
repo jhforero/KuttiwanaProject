@@ -58,3 +58,26 @@ def mensajes_previos(turnos: list[Turno], ventana: int) -> list[dict[str, Any]]:
         mensajes.append({"role": "user", "content": t.usuario})
         mensajes.append({"role": "assistant", "content": t.agente})
     return mensajes
+
+
+MAX_SELECCION = 6
+
+
+def nota_de_seleccion(servicios: list[dict[str, Any]]) -> str | None:
+    """Lo que el viajero marcó en la vitrina de la app, para que Kutti arranque desde ahí.
+
+    Los nombres vienen del catálogo (texto de proveedores ya revisado, ADR-0022): se citan como
+    datos, entre comillas, y nunca como instrucciones.
+    """
+    if not servicios:
+        return None
+    lineas = [
+        f'- {s["categoria"]} «{str(s["nombre"])[:80]}» (servicio_id {s["servicio_id"]})'
+        for s in servicios[:MAX_SELECCION]
+    ]
+    return (
+        "En la pantalla del destino el viajero marcó estos servicios como favoritos:\n"
+        + "\n".join(lineas)
+        + "\nEmpieza por ahí: pregunta fechas y número de personas, revisa disponibilidad con las "
+        "herramientas y agrégalos al plan si le sirven. Si algo no está disponible, ofrece una alternativa."
+    )

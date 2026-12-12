@@ -80,6 +80,8 @@ class Agente:
         self._prompt = cargar_prompt(PROMPT_SISTEMA, hoy)
         self._definiciones: list[dict[str, Any]] = []
         self.turnos: list[Turno] = []
+        # Contexto que llega de la pantalla (p. ej. favoritos de la vitrina); lo pone el servidor
+        self.nota_de_pantalla: str | None = None
 
     async def iniciar(self) -> str:
         self._definiciones = await self._herramientas.definiciones()
@@ -93,6 +95,8 @@ class Agente:
 
         plan = await self._herramientas.ver_plan()
         sistema = construir_sistema(self._prompt, plan)
+        if self.nota_de_pantalla:
+            sistema += f"\n## Lo que el viajero hizo en la pantalla\n{self.nota_de_pantalla}\n"
         mensajes = mensajes_previos(self.turnos, self._ventana) + [{"role": "user", "content": texto_usuario}]
         cifras_validas: set[int] = _numeros(plan)
         texto_final = MENSAJE_LIMITE_HERRAMIENTAS

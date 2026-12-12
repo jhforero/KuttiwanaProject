@@ -1,18 +1,21 @@
 [project]
 name = "kuttiwana-agente"
-version = "0.3.0"
+version = "0.4.0"
 description = "Agente conversacional de Kuttiwana: núcleo común para texto y voz (ADR-0005, ADR-0006, ADR-0022)"
 requires-python = ">=3.12,<3.15"
 dependencies = [
     "anthropic>=1.17,<2",  # el plugin de LiveKit aún usa httpx; anthropic 2.x exige httpx2
+    "fastapi>=0.115",
     "httpx>=0.28",
     "livekit-agents[anthropic,silero]~=1.8",
     "pydantic-settings>=2.6",
+    "uvicorn[standard]>=0.32",
 ]
 
 [project.scripts]
 kuttiwana-chat = "agente.cli:main"
 kuttiwana-voz = "agente.voz:main"
+kuttiwana-agente-http = "agente.servidor:main"
 
 [dependency-groups]
 dev = [

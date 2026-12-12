@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from kuttiwana.catalog.application.puertos import (
@@ -46,6 +46,7 @@ class PublicarServicio:
     etiquetas: list[str]
     detalles: dict[str, Any]
     sugerencias: list[str]
+    fotos: list[dict[str, Any]] = field(default_factory=list)
 
 
 async def publicar_servicio(
@@ -82,8 +83,22 @@ async def publicar_servicio(
         detalles=cmd.detalles,
         sugerencias=cmd.sugerencias,
         temporadas_validas=calendario.ids,
+        fotos=cmd.fotos,
     )
     await servicios.agregar(servicio)
+    return servicio
+
+
+async def cambiar_fotos(
+    actor: Actor, servicio_id: str, fotos: list[dict[str, Any]], servicios: ServicioRepositorio
+) -> Servicio:
+    """Solo el proveedor dueño (o un administrador) cambia las fotos de un servicio."""
+    servicio = await servicios.obtener(servicio_id)
+    if servicio is None:
+        raise NoEncontrado(f"No existe el servicio {servicio_id}")
+    actor.exigir_dueno_o_admin(servicio.proveedor_id)
+    servicio.cambiar_fotos(fotos)
+    await servicios.actualizar(servicio)
     return servicio
 
 

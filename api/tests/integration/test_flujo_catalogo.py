@@ -187,3 +187,44 @@ async def test_herramientas_publican_su_esquema_para_el_llm(cliente):
     nombres = {t["name"]: t for t in r.json()}
     assert {"buscar_alojamiento", "buscar_actividades", "cotizar_plan"} <= set(nombres)
     assert "llegada" in nombres["buscar_alojamiento"]["input_schema"]["properties"]
+
+
+FOTO = {"url": "https://images.unsplash.com/photo-1584115937617-2606161f3411", "credito": "Marco Almanza / Unsplash"}
+
+
+async def test_fotos_y_vitrina_de_la_app(cliente):
+    await _temporadas(cliente)
+    await _proveedor_verificado(cliente, "prov-1")
+    await _proveedor_verificado(cliente, "prov-2")
+    r = await cliente.post("/catalogo/servicios", headers=como("prov-1"), json={**_casa("prov-1"), "fotos": [FOTO]})
+    assert r.status_code == 201 and r.json()["fotos"] == [FOTO], r.text
+
+    vitrina = (await cliente.get("/catalogo/vitrina")).json()
+    assert vitrina["actividades"] == []
+    casa = vitrina["alojamientos"][0]
+    assert casa["servicio_id"] == "srv-casa" and casa["fotos"] == [FOTO]
+    assert casa["precio_desde_cop"] == 300_000  # la tarifa más baja, en pesos
+
+    # El dueño reemplaza las fotos y la vitrina (modelo de lectura) se actualiza por evento
+    otra = {"url": "https://images.unsplash.com/photo-1454873447885-cf1b26ac02e7", "credito": "Otra"}
+    r = await cliente.put("/catalogo/servicios/srv-casa/fotos", headers=como("prov-1"), json={"fotos": [otra, FOTO]})
+    assert r.status_code == 200, r.text
+    vitrina = (await cliente.get("/catalogo/vitrina")).json()
+    assert [f["url"] for f in vitrina["alojamientos"][0]["fotos"]] == [otra["url"], FOTO["url"]]
+
+    # Otro proveedor no puede cambiarlas, y solo se aceptan direcciones https
+    r = await cliente.put("/catalogo/servicios/srv-casa/fotos", headers=como("prov-2"), json={"fotos": [FOTO]})
+    assert r.status_code == 403
+    r = await cliente.put(
+        "/catalogo/servicios/srv-casa/fotos", headers=como("prov-1"), json={"fotos": [{"url": "http://x.co/a.jpg"}]}
+    )
+    assert r.status_code == 422
+
+
+async def test_la_vitrina_no_muestra_servicios_ocultos(cliente):
+    await _temporadas(cliente)
+    await _proveedor_verificado(cliente, "prov-1")
+    await cliente.post("/catalogo/servicios", headers=como("prov-1"), json=_casa("prov-1"))
+    r = await cliente.post("/proveedores/prov-1/suspension", headers=ADMIN, json={"motivo": "Prueba"})
+    assert r.status_code == 200, r.text
+    assert (await cliente.get("/catalogo/vitrina")).json()["alojamientos"] == []

@@ -87,3 +87,9 @@ La versión anterior de Kuttiwana (C#) ya aplicaba CQRS con **persistencia polí
 ## Criterio para revisar esta decisión
 
 Mover el lado de lectura a un almacén dedicado (MongoDB, OpenSearch o una réplica de lectura) si las consultas del catálogo compiten de forma medible con las transacciones de `booking` y `payments`, o si el p95 de las herramientas supera el presupuesto del [ADR-0014](0014-observabilidad-y-evaluacion-del-agente.md). Como el lado de lectura está detrás de un puerto (`CatalogQueries`), el cambio se limita a los proyectores y a un adaptador.
+
+## Nota de implementación: fotos (2026-12-11)
+
+- Las fotos de un servicio son **direcciones** (https) con el crédito del autor, guardadas en la instantánea del servicio y proyectadas a `ficha_servicio`. Los archivos viven fuera de la base, en un almacenamiento de objetos (ADR-0020); en el MVP, fotos de Unsplash bajo su licencia.
+- El proveedor dueño las reemplaza con `PUT /catalogo/servicios/{id}/fotos`, que emite `catalog.FotosDelServicioActualizadas.v1` con la instantánea completa; el mismo proyector de la ficha la reprocesa. Guardado con concurrencia optimista (versión).
+- Reglas del dominio: máximo 8 fotos, solo `https://`, sin espacios, crédito saneado. La primera es la portada.

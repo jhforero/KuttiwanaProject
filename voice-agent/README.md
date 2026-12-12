@@ -18,7 +18,10 @@ Con el API corriendo (`docker compose up -d`), desde `voice-agent/`:
 uv sync
 uv run kuttiwana-voz download-files   # solo la primera vez: modelo de detección de voz
 uv run kuttiwana-voz console          # habla con el micrófono de tu computador
+uv run kuttiwana-voz dev              # atiende a la app del celular a través de LiveKit Cloud
 ```
+
+En modo `dev` el agente se registra en LiveKit Cloud con el nombre `kutti` y solo entra a las salas que la app abre con un token del servidor de Kutti (despacho explícito). Usa el plan de esa conversación y avisa a la app (`plan_actualizado`) cada vez que una herramienta cambia el plan.
 
 La primera vez, macOS pedirá permiso para usar el micrófono desde la Terminal: acéptalo. Usa audífonos para que Kutti no se escuche a sí mismo.
 
@@ -41,6 +44,14 @@ La voz a texto y el texto a voz pasan por **LiveKit Inference**, así que no nec
 - **Prompt:** `sistema_v1` (reglas comunes) + `voz_v1` (frases cortas, sin símbolos, cifras dichas en palabras).
 - **Verificación de cifras:** se registran los números de cada resultado de herramienta y se marcan las cifras que Kutti diga sin respaldo.
 - **Límite de herramientas por turno:** `max_tool_steps` (8).
+
+## Servidor HTTP del agente (para la app)
+
+```bash
+uv run kuttiwana-agente-http     # escucha en 0.0.0.0:8001
+```
+
+La app del viajero conversa con Kutti a través de este servidor: la llave de Claude se queda en la Mac y nunca viaja al teléfono. Expone `POST /conversaciones`, `POST /conversaciones/{id}/mensajes`, `POST /conversaciones/{id}/voz` (token temporal de LiveKit que despacha al agente de voz con el plan de esa conversación) y `DELETE /conversaciones/{id}`, con las conversaciones en memoria (MVP de un usuario, máximo 20, expiran tras 2 horas de inactividad).
 
 ## Conversar con Kutti por texto
 

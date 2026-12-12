@@ -12,18 +12,27 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 ### Cambiado
 - Marca en azul; volver con flecha arriba a la izquierda; "Me interesa" como corazón con leyenda.
 
+## [0.4.0] · Sprint 2: Kutti en el celular · 2026-12-11
+
+La app del viajero: elegir destino, mirar hoteles y planes con fotos, marcar favoritos y armar el viaje con Kutti por chat o por voz desde un Android.
+
 ### Agregado
-- **Vitrina del destino:** galería de fotos, hoteles y planes con su detalle; marcar favoritos y hablar con Kutti, que arranca la llamada sola y empieza por esos favoritos.
-- **Fotos en el catálogo:** direcciones https con crédito en la ficha de cada servicio, `PUT /catalogo/servicios/{id}/fotos` para el proveedor y `GET /catalogo/vitrina` para la app. El script de carga pone fotos reales a los 30 servicios de Cartagena, también si ya estaban cargados.
+- **App del viajero** (Expo SDK 58, React Native): chat con Kutti, tarjeta del plan y botón **Confirmar** (solo el viajero confirma, ADR-0007). Funciona por texto en Expo Go.
+- **Voz en el celular** con LiveKit en una *development build* de Android (EAS). El servidor de Kutti emite pases de 10 minutos con despacho explícito del agente `kutti`; voz y chat comparten el mismo plan.
+- **Inicio con destinos:** Cartagena activa; Santa Marta, Eje Cafetero y San Andrés como "Próximamente", con registro de interés (`/interes-destinos`).
+- **Vitrina del destino:** galería de fotos, hoteles y planes con su detalle; favoritos con ♡. **Hablar con Kutti** arranca la llamada sola y Kutti empieza por esos favoritos (chat y voz).
+- **Fotos en el catálogo:** direcciones https con crédito en la ficha de cada servicio (ADR-0017), `PUT /catalogo/servicios/{id}/fotos` para el proveedor y `GET /catalogo/vitrina` para la app. Fotos reales de Cartagena (Unsplash) para los 30 servicios ficticios; el script de carga las agrega también a una base ya cargada.
+- Kutti saluda con el destino elegido y no vuelve a preguntarlo.
 - Durante la conversación se ven las fotos de los favoritos y de lo que Kutti agrega al plan.
-- Encabezado con la marca en franja turquesa y acento amarillo.
-- Inicio de la app con tarjetas de destinos con foto: Cartagena abre a Kutti con el destino ya elegido; los demás son "Próximamente" y registran interés.
-- Kutti saluda con el destino elegido, por chat y por voz.
+- Marca en franja de color con acento amarillo.
 
 ### Corregido
 - Las frases dichas por voz ya no se repiten ni se cortan en el chat ("sí, sí, sí").
 - La tarjeta del plan se relee al terminar cada turno de voz, aunque se pierda el aviso del canal de datos, y avisa si no se puede leer.
 - La voz se habilita solo si la app trae el módulo nativo de WebRTC (en Expo Go muestra un aviso en lugar de fallar).
+
+### Pruebas
+- API: 49 pruebas (unitarias e integración con PostgreSQL). Agente: 27. App: verificación de tipos (`tsc`) en CI.
 
 ## [0.3.0] · Sprint 1 (parte 2): Kutti con voz · 2026-12-04
 

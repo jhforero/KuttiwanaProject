@@ -131,7 +131,7 @@ def crear_app(
         yield
         await app.state.http.aclose()
 
-    app = FastAPI(title="Kuttiwana · Servidor del agente", version="0.4.0-dev", lifespan=ciclo)
+    app = FastAPI(title="Kuttiwana · Servidor del agente", version="0.4.0", lifespan=ciclo)
 
     def _purgar() -> None:
         ahora = time.monotonic()
